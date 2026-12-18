@@ -1,285 +1,839 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aaida Ahmed — RTL Design &amp; Verification</title>
+<meta name="description" content="Aaida Ahmed — MS Electrical Engineering student at San José State University. RTL design and verification in Verilog/SystemVerilog: RISC-V CPU, AMBA AHB-to-APB bridge, SoC ring bus.">
+<meta property="og:title" content="Aaida Ahmed — RTL Design &amp; Verification">
+<meta property="og:description" content="MS EE @ SJSU. RISC-V processor, AMBA AHB→APB bridge, SoC ring bus — designed and verified in Verilog/SystemVerilog.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/Aaidaahmed/risc-v-processor/main/docs/images/cpu_architecture.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315171A'/%3E%3Cpath d='M5 22h5V10h6v12h6V10h5' stroke='%23E07A3F' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F5F1; --paper-2:#EFEDE6; --ink:#15171A; --ink-2:#3A3E45; --muted:#6B7079;
+    --rule:#D9D6CC; --copper:#B4531F; --copper-2:#E07A3F;
+    --scope:#0E1116; --scope-grid:#1C222B; --trace:#46E3A0; --trace-2:#7FB8FF;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+    --max:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+  .mono{font-family:var(--mono)}
+  .label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
-    <title>Aaida Ahmed | RTL Design Engineer</title>
+  /* nav */
+  header{position:sticky;top:0;z-index:20;background:rgba(246,245,241,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font-family:var(--mono);font-weight:600;font-size:15px;text-decoration:none;display:flex;align-items:center;gap:10px}
+  .brand svg{width:26px;height:26px}
+  .navlinks{display:flex;gap:28px;list-style:none;align-items:center}
+  .navlinks a{text-decoration:none;font-size:14px;color:var(--ink-2)}
+  .navlinks a:hover{color:var(--copper)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:500;text-decoration:none;padding:11px 18px;border-radius:6px;border:1.5px solid var(--ink);transition:transform .15s,background .15s,color .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.solid{background:var(--ink);color:var(--paper)}
+  .btn.solid:hover{background:var(--copper);border-color:var(--copper)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn.sm{padding:8px 14px;font-size:12px}
 
-    <meta name="description" content="Engineering portfolio of Aaida Ahmed, Electrical Engineering graduate and aspiring RTL Design Engineer.">
+  /* hero */
+  .hero{padding:72px 0 56px;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .status{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;background:#fff;border:1px solid var(--rule);padding:7px 12px;border-radius:999px;margin-bottom:26px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#1FA971;box-shadow:0 0 0 0 rgba(31,169,113,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,169,113,.55)}70%{box-shadow:0 0 0 9px rgba(31,169,113,0)}100%{box-shadow:0 0 0 0 rgba(31,169,113,0)}}
+  h1{font-size:clamp(44px,6vw,68px);line-height:1.02;letter-spacing:-.025em;font-weight:700}
+  .role{font-family:var(--mono);font-size:15px;color:var(--copper);margin:14px 0 22px;font-weight:500}
+  .lede{font-size:19px;color:var(--ink-2);max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 
-    <link rel="stylesheet" href="style.css">
+  .scope{background:var(--scope);border-radius:12px;padding:18px 18px 12px;box-shadow:0 30px 60px -30px rgba(21,23,26,.55);color:#C9D1DB}
+  .scope-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#7D8794;margin-bottom:8px}
+  .scope-head b{color:var(--trace);font-weight:500}
+  .scope svg{width:100%;height:auto;display:block}
+  .scope .cap{font-family:var(--mono);font-size:11px;color:#7D8794;margin-top:8px;border-top:1px solid var(--scope-grid);padding-top:9px}
+  .trace{fill:none;stroke:var(--trace);stroke-width:1.6;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s ease-out forwards}
+  .trace.clk{stroke:var(--trace-2)}
+  .bus{fill:none;stroke:#E8C36A;stroke-width:1.4;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .cursor{stroke:#FF6B6B;stroke-width:1;opacity:.85;animation:sweep 6s linear 2.4s infinite}
+  @keyframes sweep{from{transform:translateX(0)}to{transform:translateX(456px)}}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .stat{padding:22px 24px;border-right:1px solid var(--rule)}
+  .stat:last-child{border-right:0}
+  .stat .n{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em}
+  .stat .t{font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+
+  /* sections */
+  section{padding:96px 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:40px;flex-wrap:wrap}
+  .sec-head .num{font-family:var(--mono);color:var(--copper);font-size:14px;font-weight:600}
+  h2{font-size:clamp(30px,3.6vw,40px);letter-spacing:-.02em;line-height:1.1}
+  .sec-head p{color:var(--muted);flex-basis:100%;margin-top:4px;font-size:16px}
+
+  /* projects */
+  .proj{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;padding:44px 0;border-top:1px solid var(--rule);align-items:start}
+  .proj:first-of-type{border-top:0;padding-top:0}
+  .proj.flip .media{order:-1}
+  .proj-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .badge{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:4px;border:1px solid var(--rule);background:#fff;color:var(--ink-2)}
+  .badge.ok{border-color:#9AD9BC;background:#E9F7F0;color:#126B47}
+  .badge.wip{border-color:#F0C9A8;background:#FCF0E6;color:#8A3E12}
+  .badge.team{border-color:#BCC9E8;background:#EEF2FB;color:#2A4382}
+  h3{font-size:26px;letter-spacing:-.015em;line-height:1.2;margin-bottom:10px}
+  .proj .sum{color:var(--ink-2);margin-bottom:18px}
+  .proj ul{list-style:none;margin-bottom:20px}
+  .proj li{position:relative;padding-left:20px;margin-bottom:8px;font-size:15.5px;color:var(--ink-2)}
+  .proj li::before{content:"";position:absolute;left:2px;top:.72em;width:8px;height:2px;background:var(--copper)}
+  .proj li b{color:var(--ink);font-weight:600}
+  code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--rule);padding:1px 5px;border-radius:4px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+  .tag{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px dashed #C5C1B5;padding:3px 8px;border-radius:4px}
+  .links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .note{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .media{background:#fff;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+  .media.dark{background:var(--scope);border-color:var(--scope)}
+  .media figcaption{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--rule);background:var(--paper)}
+  .media.dark figcaption{background:#151A21;border-color:#232A34;color:#8C96A3}
+  .media img{width:100%;height:auto}
+  .result{display:flex;gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:20px;background:#fff}
+  .result>div{flex:1;padding:10px 14px;border-right:1px solid var(--rule)}
+  .result>div:last-child{border-right:0}
+  .result .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .result .v{font-family:var(--mono);font-size:17px;font-weight:600}
+  .result .v.g{color:#147A50}
+
+  /* skills */
+  .pins{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
+  .pin{padding:24px 26px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+  .pin:nth-child(2n){border-right:0}
+  .pin:nth-last-child(-n+2){border-bottom:0}
+  .pin h4{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--copper);margin-bottom:12px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:14.5px;padding:5px 11px;border-radius:5px;background:var(--paper);border:1px solid var(--rule)}
+
+  /* about + edu */
+  .two{display:grid;grid-template-columns:1.1fr 1fr;gap:56px}
+  .about p{color:var(--ink-2);margin-bottom:16px;font-size:17.5px}
+  .edu{border-left:2px solid var(--ink);padding-left:22px}
+  .edu-item{margin-bottom:28px}
+  .edu-item .when{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .edu-item h4{font-size:19px;margin:3px 0 2px}
+  .edu-item p{color:var(--ink-2);font-size:15.5px}
+
+  /* contact */
+  .contact{margin-top:96px;background:var(--ink);color:var(--paper);border-radius:14px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+  .contact h2{color:var(--paper)}
+  .contact p{color:#B9BDC4;margin-top:12px;max-width:30em}
+  .clinks{display:flex;flex-direction:column;gap:10px}
+  .clinks a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-family:var(--mono);font-size:14px;padding:14px 18px;border:1px solid #33373E;border-radius:8px;transition:border-color .15s,background .15s}
+  .clinks a:hover{border-color:var(--copper-2);background:#1D2025}
+  .clinks a span:last-child{color:var(--copper-2)}
+  footer{padding:40px 0 48px;font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  /* interactive datapath */
+  .dp{margin:8px 0 44px;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:28px}
+  .dp-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+  .dp-sub{color:var(--muted);font-size:15px}
+  .dp-instrs{display:flex;gap:6px;flex-wrap:wrap}
+  .dp button{font-family:var(--mono);font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px;border-radius:6px;transition:background .15s,color .15s}
+  .dp button:hover{background:var(--paper-2)}
+  .dp-instrs button.on{background:var(--ink);color:var(--paper)}
+  .dp-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 10px;padding:12px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px}
+  .dp-bar code{background:none;border:0;padding:0;font-size:16px;font-weight:600}
+  .dp-hex{font-family:var(--mono);font-size:13px;color:var(--copper)}
+  .dp-fmt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:auto}
+  .dp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .dp-svg{width:100%;min-width:640px;height:auto;display:block}
+  .dp-svg .wires path{fill:none;stroke:#CFCBC0;stroke-width:2;transition:stroke .3s}
+  .dp-svg .wires path.was{stroke:#E8B593}
+  .dp-svg .wires path.on{stroke:var(--copper);stroke-width:3;stroke-dasharray:8 6;animation:flow .6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-14}}
+  .dp-svg .blocks rect,.dp-svg .blocks path{fill:var(--paper);stroke:#9A968B;stroke-width:1.5;transition:fill .3s,stroke .3s}
+  .dp-svg .blocks text{font-family:var(--mono);font-size:12px;font-weight:600;fill:var(--ink-2);text-anchor:middle}
+  .dp-svg .blocks text.s{font-size:10px;font-weight:400;fill:var(--muted)}
+  .dp-svg .blocks g.was rect,.dp-svg .blocks g.was path{fill:#FCF0E6;stroke:#E0A57E}
+  .dp-svg .blocks g.on rect,.dp-svg .blocks g.on path{fill:#F8DCC6;stroke:var(--copper);stroke-width:2.5}
+  .dp-svg .blocks g.on text{fill:var(--ink)}
+  .dp-foot{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;margin-top:14px;padding-top:18px;border-top:1px solid var(--rule)}
+  .dp-stages{list-style:none;display:flex;gap:4px}
+  .dp-stages li{font-family:var(--mono);font-size:11px;padding:6px 9px;border-radius:4px;background:var(--paper);border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+  .dp-stages li.done{color:var(--copper);border-color:#F0C9A8}
+  .dp-stages li.skip{text-decoration:line-through;opacity:.55}
+  .dp-stages li.cur{background:var(--copper);color:#fff;border-color:var(--copper)}
+  .dp-explain{font-size:15px;color:var(--ink-2);min-height:3em;line-height:1.55}
+  .dp-ctrl{display:flex;gap:6px}
+  .dp-ctrl .primary{background:var(--ink);color:var(--paper)}
+  .dp-ctrl .primary:hover{background:var(--copper);border-color:var(--copper)}
+  @media (max-width:900px){.dp{padding:18px}.dp-foot{grid-template-columns:1fr}.dp-stages{flex-wrap:wrap}}
+
+  /* project widgets */
+  .media.w{padding:18px 18px 0}
+  .media.w figcaption{margin:16px -18px 0}
+  .w-title{font-family:var(--mono);font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:12px}
+  .w-title span,.w-k{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.04em}
+  .media.w button{font-family:var(--mono);font-size:12px;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:6px 11px;border-radius:5px}
+  .media.w button:hover{background:var(--paper-2)}
+  .media.w button.run{background:var(--ink);color:var(--paper)}
+  .media.w button.run:hover{background:var(--copper);border-color:var(--copper)}
+  .w-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+  .seg{display:flex}.seg button{border-radius:0!important}.seg button:first-child{border-radius:5px 0 0 5px!important}.seg button:last-child{border-radius:0 5px 5px 0!important;margin-left:-1.5px}
+  .seg button.on{background:var(--ink)!important;color:var(--paper)!important}
+  .stepper{display:flex;align-items:center;gap:6px}.stepper button{padding:3px 9px!important}.stepper b{font-family:var(--mono);min-width:12px;text-align:center}
+  .chk{font-family:var(--mono);font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer}
+  .chk input{accent-color:var(--copper)}
+  /* perf */
+  .perf{width:100%;border-collapse:collapse;font-size:14px}
+  .perf td{padding:7px 0;border-bottom:1px dashed var(--rule)}
+  .perf td:nth-child(2){width:45%;padding:0 12px}
+  .perf td:last-child{font-family:var(--mono);font-weight:600;text-align:right;width:30px}
+  .perf i{display:block;height:8px;width:var(--v);min-width:6px;background:var(--copper);border-radius:2px;opacity:.85}
+  .gpio{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .leds{display:flex;gap:6px}.leds b{width:14px;height:14px;border-radius:50%;background:#E4E1D8;border:1px solid #CFCBC0;transition:background .2s,box-shadow .2s}
+  .leds b.on{background:#3DDC84;border-color:#24A862;box-shadow:0 0 8px #3DDC84}
+  /* ahb */
+  .fsm{width:100%;height:auto;display:block}
+  .fsm .st rect{fill:var(--paper);stroke:#9A968B;stroke-width:1.5;transition:fill .2s,stroke .2s}
+  .fsm .st text{font-family:var(--mono);font-size:12px;font-weight:600;text-anchor:middle;fill:var(--ink-2)}
+  .fsm .st.on rect{fill:var(--copper);stroke:var(--copper)}.fsm .st.on text{fill:#fff}
+  .wave{width:100%;height:auto;display:block;background:var(--scope);border-radius:8px;margin-top:6px}
+  #ahb-log{min-height:3.6em}
+  /* ring */
+  .ring{width:100%;height:auto;display:block}
+  .ring .node{cursor:pointer}
+  .ring .node rect{fill:#fff;stroke:var(--ink);stroke-width:1.5;transition:fill .2s}
+  .ring .node:hover rect{fill:var(--paper-2)}
+  .ring .node.src rect{fill:#FCF0E6;stroke:var(--copper);stroke-width:2.5}
+  .ring .node.dst rect{fill:#E9F7F0;stroke:#147A50;stroke-width:2.5}
+  .ring text{font-family:var(--mono);font-size:11px;text-anchor:middle;pointer-events:none}
+  #ring-log{min-height:3.6em}
+  /* fp8 */
+  .fp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .fp-n{font-family:var(--mono);font-weight:600;width:14px}
+  .bits{display:flex;gap:3px}
+  .bits button{width:34px;height:38px;padding:0!important;font-size:16px!important;font-weight:600;border-width:1px!important;border-color:#9A968B!important}
+  .bits button.s{background:#FCF0E6}.bits button.e{background:#EEF2FB}.bits button.m{background:#E9F7F0}
+  .bits button.one{outline:2px solid var(--ink);outline-offset:-3px}
+  .fp-v{font-family:var(--mono);font-size:14px;font-weight:600;margin-left:auto;text-align:right}
+  .fp-key{display:flex;gap:12px;margin:0 0 12px 24px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .fp-key span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border:1px solid #9A968B;vertical-align:-1px}
+  .ks::before{background:#FCF0E6}.ke::before{background:#EEF2FB}.km::before{background:#E9F7F0}
+  .fp-dp{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .fp-dp div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12.5px}
+  .fp-dp div:last-child{border-bottom:0}.fp-dp .hl{background:var(--paper);font-weight:600}
+  .fp-acc{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .fp-acc>div{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+  .fp-acc b{font-family:var(--mono);font-size:20px;color:var(--copper)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .hero,.proj,.two,.contact{grid-template-columns:1fr}
+    .proj.flip .media{order:0}
+    .hero{padding-top:44px;gap:40px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(2){border-right:0}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .pins{grid-template-columns:1fr}
+    .pin{border-right:0!important;border-bottom:1px solid var(--rule)!important}
+    .pin:last-child{border-bottom:0!important}
+    .navlinks li:not(.keep){display:none}
+    .contact{padding:36px 26px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .trace,.bus{stroke-dashoffset:0}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
 </head>
-
 <body>
 
-    <!-- NAVIGATION BAR -->
-    <header>
-        <nav class="navbar">
-            <a href="#" class="logo">AAIDA<span>.</span></a>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#15171A"/><path d="M5 22h5V10h6v12h6V10h5" stroke="#E07A3F" stroke-width="2.5" fill="none"/></svg>
+        aaida.ahmed
+      </a>
+      <ul class="navlinks">
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#datapath">Try the CPU</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <!-- Add resume.pdf to the root of your repo so this link works -->
+        <li class="keep"><a class="btn solid sm" href="resume.pdf" target="_blank" rel="noopener">Résumé ↓</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#education">Education</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
+<main id="top" class="wrap">
 
-            <a href="#contact" class="nav-button">Let's Connect ↗</a>
-        </nav>
-    </header>
-
-
-    <!-- HERO SECTION -->
-    <main>
-
-        <section class="hero">
-
-            <div class="hero-content">
-
-                <p class="hero-tag">
-                    ELECTRICAL ENGINEERING · VLSI · DIGITAL DESIGN
-                </p>
-
-                <h1>
-                    Building digital systems,
-                    <span>one bit at a time.</span>
-                </h1>
-
-                <p class="hero-description">
-                    Hi, I'm Aaida — an Electrical Engineering graduate
-                    pursuing my Master's at San José State University.
-                    I'm passionate about RTL design, digital systems,
-                    and computer architecture.
-                </p>
-
-                <div class="hero-buttons">
-                    <a href="#projects" class="primary-button">
-                        Explore My Projects ↗
-                    </a>
-
-                    <a href="#contact" class="secondary-button">
-                        Get In Touch
-                    </a>
-                </div>
-
-            </div>
-
-            <div class="hero-visual">
-                <div class="chip-card">
-                    <div class="chip-icon">⌘</div>
-                    <p>DESIGNING</p>
-                    <h2>Digital Logic</h2>
-                    <div class="chip-line"></div>
-                    <span>RTL · SYSTEMVERILOG · VLSI</span>
-                </div>
-            </div>
-
-        </section>
-
-
-        <!-- ABOUT SECTION -->
-        <section id="about" class="section">
-
-            <p class="section-label">01 / ABOUT ME</p>
-
-            <h2>Curious about how hardware works.</h2>
-
-            <p>
-                My journey in electronics and communication engineering
-                introduced me to digital systems, semiconductor devices,
-                and hardware design. I enjoy understanding how complex
-                systems work at the hardware level and translating
-                concepts into functional designs.
-            </p>
-
-        </section>
-
-
-        <!-- SKILLS SECTION -->
-        <section id="skills" class="section">
-
-            <p class="section-label">02 / TECHNICAL SKILLS</p>
-
-            <h2>My technical toolkit.</h2>
-
-            <div class="skills-grid">
-
-                <div class="skill-card">
-                    <h3>HDL & Programming</h3>
-                    <p>Verilog · SystemVerilog · C · Python</p>
-                </div>
-
-                <div class="skill-card">
-                    <h3>Design & Simulation</h3>
-                    <p>Synopsys VCS · Verdi · DVE · Cadence Virtuoso</p>
-                </div>
-
-                <div class="skill-card">
-                    <h3>Tools & Environment</h3>
-                    <p>Git · GitHub · Linux · VS Code</p>
-                </div>
-
-                <div class="skill-card">
-                    <h3>Technical Interests</h3>
-                    <p>RTL Design · Digital Logic · Computer Architecture · VLSI</p>
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-<!-- PROJECTS SECTION -->
-<section id="projects" class="section">
-
-    <p class="section-label">03 / SELECTED PROJECTS</p>
-
-    <h2>Things I've been building.</h2>
-
-    <div class="projects-grid">
-
-        <!-- PROJECT 01 -->
-        <article class="project-card">
-            <span class="project-number">01</span>
-            <h3>RISC-V Processor</h3>
-            <p>
-                Implemented processor RTL modules including the ALU,
-                instruction decoder, register file, and branch unit.
-            </p>
-            <div class="project-tags">
-                <span>Verilog</span>
-                <span>RISC-V</span>
-                <span>RTL</span>
-            </div>
-            <a class="project-link"
-               href="https://github.com/Aaidaahmed/risc-v-processor"
-               target="_blank"
-               rel="noopener noreferrer">
-                View on GitHub ↗
-            </a>
-        </article>
-
-        <!-- PROJECT 02 -->
-        <article class="project-card">
-            <span class="project-number">02</span>
-            <h3>AHB-to-APB Bridge</h3>
-            <p>
-                Developed an FSM-based interface for AHB-to-APB
-                protocol conversion.
-            </p>
-            <div class="project-tags">
-                <span>SystemVerilog</span>
-                <span>AMBA</span>
-                <span>FSM</span>
-            </div>
-            <a class="project-link"
-               href="https://github.com/Aaidaahmed/ahb-apb-bridge"
-               target="_blank"
-               rel="noopener noreferrer">
-                View on GitHub ↗
-            </a>
-        </article>
-
-        <!-- PROJECT 03 -->
-        <article class="project-card">
-            <span class="project-number">03</span>
-            <h3>FP8 Configurable MAC Engine</h3>
-            <p>
-                Designed RTL datapath components for FP8 floating-point
-                multiplication, including significand multiplication
-                and exponent processing.
-            </p>
-            <div class="project-tags">
-                <span>SystemVerilog</span>
-                <span>FP8</span>
-                <span>RTL Design</span>
-            </div>
-            <a class="project-link"
-               href="https://github.com/Aaidaahmed/fp8-mac-engine"
-               target="_blank"
-               rel="noopener noreferrer">
-                View on GitHub ↗
-            </a>
-        </article>
-
-        <!-- PROJECT 04 -->
-        <article class="project-card">
-            <span class="project-number">04</span>
-            <h3>SoC Hierarchical Ring Bus</h3>
-            <p>
-                Planned implementation of a token-based ring-bus
-                architecture with packet-based communication
-                and multi-level routing.
-            </p>
-            <div class="project-tags">
-                <span>SystemVerilog</span>
-                <span>SoC</span>
-                <span>Bus Architecture</span>
-            </div>
-            <span class="project-link">Repository coming soon</span>
-        </article>
-
+  <div class="hero">
+    <div>
+      <!-- Edit this line to match what you're applying for -->
+      <div class="status"><span class="dot"></span>Open to Summer 2027 internships · RTL design / DV</div>
+      <h1>Aaida Ahmed</h1>
+      <div class="role">RTL Design &amp; Verification · MS EE @ San José State</div>
+      <p class="lede">I design digital hardware in Verilog and SystemVerilog and prove it works with self-checking testbenches — a RISC-V CPU with a custom MAC instruction, an AMBA AHB-to-APB bridge, and SoC interconnect.</p>
+      <div class="cta">
+        <a class="btn solid" href="#projects">See the projects →</a>
+        <a class="btn ghost" href="https://github.com/Aaidaahmed" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/aaida-ahmed123/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
     </div>
 
-</section>
+    <div class="scope" role="img" aria-label="Animated timing diagram of two APB write transfers from the AHB-to-APB bridge, the first with one wait state">
+      <div class="scope-head"><span>CH1–6 · ahb_apb_bridge_tb</span><b>● RUN</b></div>
+      <svg viewBox="0 0 560 262" xmlns="http://www.w3.org/2000/svg">
+<line x1="84" y1="8" x2="84" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="122" y1="8" x2="122" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="160" y1="8" x2="160" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="198" y1="8" x2="198" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="236" y1="8" x2="236" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="274" y1="8" x2="274" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="312" y1="8" x2="312" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="350" y1="8" x2="350" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="388" y1="8" x2="388" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="426" y1="8" x2="426" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="464" y1="8" x2="464" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="502" y1="8" x2="502" y2="252" stroke="#1C222B" stroke-width="1"/>
+<line x1="540" y1="8" x2="540" y2="252" stroke="#1C222B" stroke-width="1"/>
+<text x="8" y="33" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">CLK</text>
+<path class="trace clk" d="M84 38 L84 20 L103.0 20 L103.0 38 L122 38 L122 20 L141.0 20 L141.0 38 L160 38 L160 20 L179.0 20 L179.0 38 L198 38 L198 20 L217.0 20 L217.0 38 L236 38 L236 20 L255.0 20 L255.0 38 L274 38 L274 20 L293.0 20 L293.0 38 L312 38 L312 20 L331.0 20 L331.0 38 L350 38 L350 20 L369.0 20 L369.0 38 L388 38 L388 20 L407.0 20 L407.0 38 L426 38 L426 20 L445.0 20 L445.0 38 L464 38 L464 20 L483.0 20 L483.0 38 L502 38 L502 20 L521.0 20 L521.0 38 L540 38"/>
+<text x="8" y="73" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">HSEL</text>
+<path class="trace" style="animation-delay:0.18s" d="M84 78 L122 78 L122 60 L160 60 L160 78 L312 78 L312 60 L350 60 L350 78 L540 78"/>
+<text x="8" y="113" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">PSEL</text>
+<path class="trace" style="animation-delay:0.36s" d="M84 118 L160 118 L160 100 L274 100 L274 118 L350 118 L350 100 L426 100 L426 118 L540 118"/>
+<text x="8" y="153" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">PENABLE</text>
+<path class="trace" style="animation-delay:0.54s" d="M84 158 L198 158 L198 140 L274 140 L274 158 L388 158 L388 140 L426 140 L426 158 L540 158"/>
+<text x="8" y="193" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">PREADY</text>
+<path class="trace" style="animation-delay:0.72s" d="M84 198 L236 198 L236 180 L274 180 L274 198 L388 198 L388 180 L426 180 L426 198 L540 198"/>
+<text x="8" y="233" font-family="IBM Plex Mono,monospace" font-size="11" fill="#8C96A3">PWDATA</text>
+<path class="bus" style="animation-delay:0.90s" d="M84 229.0 L160 229.0 M160 229.0 L164 220 L270 220 L274 229.0 L270 238 L164 238 Z M274 229.0 L350 229.0 M350 229.0 L354 220 L422 220 L426 229.0 L422 238 L354 238 Z M426 229.0 L540 229.0"/>
+<text x="217.0" y="233.0" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10.5" fill="#E8C36A">ABCD1234</text>
+<text x="388.0" y="233.0" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10.5" fill="#E8C36A">DEADBEEF</text>
+<text x="217.0" y="176" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#FF9F6B">wait</text>
+<line class="cursor" x1="84" y1="8" x2="84" y2="252"/>
+</svg>
+      <div class="cap">fig. 1 — two APB writes from my AHB→APB bridge; the first stalls one cycle on PREADY</div>
+    </div>
+  </div>
 
+  <section id="projects">
+    <div class="sec-head reveal">
+      <span class="num">01</span><h2>Projects</h2>
+      <p>Every project has something you can play with. The code, testbenches and waveforms are on GitHub.</p>
+    </div>
 
+    <!-- RISC-V -->
+    <article class="proj reveal">
+      <div>
+        <div class="proj-top"><span class="badge ok">Verified</span><span class="badge">Verilog</span></div>
+        <h3>RV32I RISC-V Processor with Custom MAC</h3>
+        <p class="sum">Single-cycle RISC-V core built from scratch, extended with a custom multiply-accumulate instruction, hardware performance counters, and memory-mapped I/O.</p>
+        <ul>
+          <li>Wrote the full datapath: PC, instruction decoder, immediate generator, register file, ALU, branch unit, and data memory with byte / halfword / word and signed / unsigned loads.</li>
+          <li>Added a <b>custom MAC instruction</b>, <code>rd ← rd + rs1 × rs2</code>, as a separate execution unit.</li>
+          <li>Built <b>CSR performance counters</b> for cycles, instructions retired, loads, stores, taken branches, and MAC ops.</li>
+          <li>Mapped <b>GPIO</b> into the address space at <code>0x1000_0000</code> and drove a 1→3→7→0 output pattern from a test program.</li>
+        </ul>
+        <div class="result">
+          <div><div class="k">Regression</div><div class="v g">61 pass</div></div>
+          <div><div class="k">Failures</div><div class="v">0</div></div>
+          <div><div class="k">Sim</div><div class="v" style="font-size:14px;padding-top:3px">Icarus · GTKWave</div></div>
+        </div>
+        <div class="tags"><span class="tag">RISC-V ISA</span><span class="tag">Datapath</span><span class="tag">CSR</span><span class="tag">MMIO</span><span class="tag">Self-checking TB</span></div>
+        <div class="links">
+          <a class="btn solid sm" href="https://github.com/Aaidaahmed/risc-v-processor" target="_blank" rel="noopener">Code &amp; README ↗</a>
+          <a class="btn ghost sm" href="#datapath">▶ Trace an instruction</a>
+        </div>
+      </div>
+      <figure class="media w">
+        <div class="w-title">After the test program runs <span>from cpu_tb</span></div>
+        <table class="perf">
+          <tr><td>Clock cycles</td><td><i style="--v:100%"></i></td><td>24</td></tr>
+          <tr><td>Instructions retired</td><td><i style="--v:100%"></i></td><td>24</td></tr>
+          <tr><td>Stores</td><td><i style="--v:16.6%"></i></td><td>4</td></tr>
+          <tr><td>Loads</td><td><i style="--v:4.2%"></i></td><td>1</td></tr>
+          <tr><td>Taken branches</td><td><i style="--v:4.2%"></i></td><td>1</td></tr>
+          <tr><td>MAC ops</td><td><i style="--v:4.2%"></i></td><td>1</td></tr>
+        </table>
+        <div class="gpio">
+          <span class="w-k">GPIO out</span>
+          <span class="leds" id="leds"><b></b><b></b><b></b><b></b></span>
+          <span class="mono" id="gpio-v">0x1</span>
+          <span class="w-k" style="margin-left:auto">CPI = 1.0 · single-cycle</span>
+        </div>
+        <figcaption>Hardware counters I built into the CSR unit, plus the GPIO pattern 1 → 3 → 7 → 0 the program drives</figcaption>
+      </figure>
+    </article>
 
-        <!-- EDUCATION SECTION -->
-        <section id="education" class="section">
+    <!-- Interactive datapath -->
+    <div class="dp reveal" id="datapath">
+      <div class="dp-head">
+        <div>
+          <div class="label">Interactive · RV32I core</div>
+          <h3 style="margin:6px 0 4px">Trace an instruction through my CPU</h3>
+          <p class="dp-sub">Pick an instruction and step through it. This is the same single-cycle datapath as in my RTL.</p>
+        </div>
+        <div class="dp-instrs" role="group" aria-label="Choose an instruction">
+          <button data-i="add" class="on">ADD</button><button data-i="lw">LW</button><button data-i="sw">SW</button><button data-i="beq">BEQ</button><button data-i="mac">MAC</button>
+        </div>
+      </div>
 
-            <p class="section-label">04 / EDUCATION</p>
+      <div class="dp-bar">
+        <code id="dp-asm">add x3, x1, x2</code>
+        <span class="dp-hex" id="dp-hex">0x002081B3</span>
+        <span class="dp-fmt" id="dp-fmt">R-type</span>
+      </div>
 
-            <h2>Academic background.</h2>
+      <div class="dp-scroll"><svg class="dp-svg" viewBox="0 0 960 420" role="img" aria-label="Single-cycle RISC-V datapath; the blocks and wires used by the selected instruction light up stage by stage">
+        <g class="wires">
+          <path id="w_npc_pc" d="M75 112 V168"/>
+          <path id="w_pc_imem" d="M112 200 H148"/>
+          <path id="w_imem_dec" d="M252 185 H275 V90 H298"/>
+          <path id="w_imem_rf" d="M252 205 H298"/>
+          <path id="w_imem_imm" d="M252 225 H268 V335 H298"/>
+          <path id="w_rf_alu_a" d="M412 195 H478"/>
+          <path id="w_rf_alu_b" d="M412 232 H478"/>
+          <path id="w_imm_alu" d="M412 335 H452 V246 H478"/>
+          <path id="w_rf_bru" d="M412 182 H440 V85 H478"/>
+          <path id="w_rf_mac" d="M412 258 H430 V322 H478"/>
+          <path id="w_rf_dmem" d="M412 266 H422 V385 H615 V240 H638"/>
+          <path id="w_bru_npc" d="M525 58 V28 H75 V56"/>
+          <path id="w_alu_dmem" d="M572 215 H638"/>
+          <path id="w_alu_wb" d="M572 198 H600 V150 H795 V190 H818"/>
+          <path id="w_dmem_wb" d="M752 215 H818"/>
+          <path id="w_mac_wb" d="M572 330 H795 V250 H818"/>
+          <path id="w_wb_rf" d="M882 220 H935 V405 H285 V255 H298"/>
+        </g>
+        <g class="blocks">
+          <g id="b_npc"><rect x="40" y="58" width="70" height="52" rx="6"/><text x="75" y="80">NEXT PC</text><text x="75" y="96" class="s">+4 / target</text></g>
+          <g id="b_pc"><rect x="40" y="170" width="70" height="60" rx="6"/><text x="75" y="205">PC</text></g>
+          <g id="b_imem"><rect x="150" y="160" width="100" height="80" rx="6"/><text x="200" y="196">INSTR</text><text x="200" y="212">MEM</text></g>
+          <g id="b_dec"><rect x="300" y="62" width="110" height="56" rx="6"/><text x="355" y="95">DECODER</text></g>
+          <g id="b_rf"><rect x="300" y="170" width="110" height="104" rx="6"/><text x="355" y="216">REGISTER</text><text x="355" y="232">FILE</text></g>
+          <g id="b_imm"><rect x="300" y="310" width="110" height="50" rx="6"/><text x="355" y="340">IMM GEN</text></g>
+          <g id="b_bru"><rect x="480" y="60" width="90" height="50" rx="6"/><text x="525" y="90">BRANCH</text></g>
+          <g id="b_alu"><path d="M480 168 L570 188 L570 242 L480 262 L480 228 L494 215 L480 202 Z"/><text x="532" y="219">ALU</text></g>
+          <g id="b_mac"><rect x="480" y="300" width="90" height="60" rx="6"/><text x="525" y="326">MAC</text><text x="525" y="342" class="s">custom</text></g>
+          <g id="b_dmem"><rect x="640" y="170" width="110" height="90" rx="6"/><text x="695" y="208">DATA MEM</text><text x="695" y="226" class="s">+ GPIO</text></g>
+          <g id="b_wb"><rect x="820" y="170" width="60" height="100" rx="6"/><text x="850" y="216">WB</text><text x="850" y="232" class="s">mux</text></g>
+          <g id="b_cnt"><rect x="820" y="40" width="110" height="50" rx="6"/><text x="875" y="62">PERF CTRS</text><text x="875" y="78" class="s" id="cnt-txt">instret</text></g>
+        </g>
+      </svg></div>
 
-            <div class="education-card">
-                <h3>San José State University</h3>
-                <p>Master of Science · Electrical Engineering</p>
-                <span>Fall 2026 – Present</span>
-            </div>
+      <div class="dp-foot">
+        <ol class="dp-stages" id="dp-stages">
+          <li>Fetch</li><li>Decode</li><li>Execute</li><li>Memory</li><li>Write-back</li>
+        </ol>
+        <p class="dp-explain" id="dp-explain" aria-live="polite">Press Play, or step through it one stage at a time.</p>
+        <div class="dp-ctrl">
+          <button id="dp-reset" aria-label="Reset">↺</button>
+          <button id="dp-step">Step ▸</button>
+          <button id="dp-play" class="primary">▶ Play</button>
+        </div>
+      </div>
+    </div>
 
-            <div class="education-card">
-                <h3>Vellore Institute of Technology, Chennai</h3>
-                <p>Bachelor of Technology · Electronics and Communication Engineering</p>
-                <span>September 2021 – July 2025 · CGPA: 8.15/10</span>
-            </div>
+    <!-- AHB-APB -->
+    <article class="proj flip reveal">
+      <div>
+        <div class="proj-top"><span class="badge ok">Verified</span><span class="badge">SystemVerilog</span></div>
+        <h3>AHB-Lite to APB4 Bridge</h3>
+        <p class="sum">Protocol bridge that lets a high-performance AHB-Lite master talk to low-power APB peripherals — the kind of glue logic every SoC needs.</p>
+        <ul>
+          <li>Designed an <b>IDLE → SETUP → ENABLE</b> FSM that holds in ENABLE while <code>PREADY</code> is low, so slow peripherals can insert wait states.</li>
+          <li>Generated <b>byte strobes</b> (<code>PSTRB</code>) from <code>HSIZE</code> and <code>HADDR[1:0]</code>, and forwarded protection bits (<code>HPROT → PPROT</code>).</li>
+          <li>Propagated peripheral errors from <code>PSLVERR</code> back to the master on <code>HRESP</code>.</li>
+          <li>Split the design into separate AHB interface, FSM, APB controller, and top-level modules, each with its own testbench.</li>
+        </ul>
+        <div class="result">
+          <div><div class="k">Directed tests</div><div class="v g">6 / 6 pass</div></div>
+          <div><div class="k">Covers</div><div class="v" style="font-size:14px;padding-top:3px">R/W · wait · error · stability</div></div>
+        </div>
+        <div class="tags"><span class="tag">AMBA</span><span class="tag">FSM</span><span class="tag">Protocol design</span><span class="tag">Wait states</span></div>
+        <div class="links">
+          <a class="btn solid sm" href="https://github.com/Aaidaahmed/ahb-apb-bridge" target="_blank" rel="noopener">Code &amp; README ↗</a>
+        </div>
+      </div>
+      <figure class="media w" id="ahbw">
+        <div class="w-ctrl">
+          <div class="seg" id="ahb-dir"><button class="on" data-v="w">Write</button><button data-v="r">Read</button></div>
+          <div class="stepper"><span class="w-k">Wait states</span><button id="ws-m" aria-label="fewer wait states">−</button><b id="ws">1</b><button id="ws-p" aria-label="more wait states">+</button></div>
+          <label class="chk"><input type="checkbox" id="ahb-err"> PSLVERR</label>
+          <button class="run" id="ahb-run">▶ Run</button>
+        </div>
+        <svg class="fsm" viewBox="0 -12 520 124" aria-label="Bridge state machine: IDLE, SETUP, ENABLE">
+          <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9A968B"/></marker></defs>
+          <g class="arcs" fill="none" stroke="#9A968B" stroke-width="1.5" marker-end="url(#fa)">
+            <path d="M128 40 H212"/><path d="M308 40 H392"/>
+            <path d="M440 18 C470 -6 500 20 480 34"/>
+            <path d="M420 62 C380 108 140 108 96 64"/>
+          </g>
+          <g font-family="IBM Plex Mono,monospace" font-size="10" fill="#6B7079" text-anchor="middle">
+            <text x="170" y="32">valid xfer</text><text x="350" y="32">next clk</text>
+            <text x="488" y="0">PREADY=0</text><text x="260" y="104">PREADY=1 · done</text>
+          </g>
+          <g class="st" id="st-IDLE"><rect x="34" y="20" width="92" height="40" rx="20"/><text x="80" y="45">IDLE</text></g>
+          <g class="st" id="st-SETUP"><rect x="214" y="20" width="92" height="40" rx="20"/><text x="260" y="45">SETUP</text></g>
+          <g class="st" id="st-ENABLE"><rect x="394" y="20" width="92" height="40" rx="20"/><text x="440" y="45">ENABLE</text></g>
+        </svg>
+        <svg class="wave" id="ahb-wave" viewBox="0 0 520 206"></svg>
+        <figcaption id="ahb-log">Pick a transfer and press Run. The FSM and waveform step one clock at a time.</figcaption>
+      </figure>
+    </article>
 
-        </section>
+    <!-- Ring bus -->
+    <!-- CHECK: update the status/wording once the course project is graded -->
+    <article class="proj reveal">
+      <div>
+        <div class="proj-top"><span class="badge team">Team project · SJSU</span><span class="badge">SystemVerilog</span></div>
+        <h3>SoC Hierarchical Ring Bus</h3>
+        <p class="sum">Token-based ring interconnect that moves packets between devices on a chip. Local rings are linked by routers into a hierarchy, and a single token shared across the whole bus arbitrates who can send. Built for a graduate course at SJSU.</p>
+        <ul>
+          <li><b>My part: the ring bus interface</b> — the logic each device uses to grab the token, inject packets, and pull off packets addressed to it.</li>
+          <li>Integrated with teammates' timer/counter devices and multi-level routers.</li>
+          <li>Verified against the instructor's (encrypted) grading testbench, so the interface had to match the spec exactly.</li>
+        </ul>
+        <div class="tags"><span class="tag">SoC interconnect</span><span class="tag">Token ring</span><span class="tag">Packet routing</span><span class="tag">Team integration</span></div>
+        <div class="links"><span class="note">Code is coursework, so it's private. I'm happy to walk through the design in an interview.</span></div>
+      </div>
+      <figure class="media w" id="ringw">
+        <div class="w-ctrl">
+          <span class="w-k" id="ring-hint">Click a <b>source</b> device, then a <b>destination</b>.</span>
+          <button class="run" id="ring-rand" style="margin-left:auto">Random packet</button>
+        </div>
+        <svg class="ring" id="ring-svg" viewBox="0 0 520 290" aria-label="Two rings joined by a router; tokens circulate and packets ride them"></svg>
+        <figcaption id="ring-log">One token circulates through the whole bus in a figure-eight: around ring 0, through the router, around ring 1, and back. A device can only send while it holds the token.</figcaption>
+      </figure>
+    </article>
 
+    <!-- FP8 -->
+    <article class="proj flip reveal">
+      <div>
+        <div class="proj-top"><span class="badge wip">In progress</span><span class="badge">SystemVerilog</span></div>
+        <h3>FP8 Configurable MAC Engine</h3>
+        <p class="sum">Multiply-accumulate datapath for 8-bit floating point, the low-precision format used in ML accelerators.</p>
+        <ul>
+          <li>Built significand multiplication and exponent add / bias-correction logic for FP8 operands.</li>
+          <li>Next up: normalization and rounding, the accumulator, and a reference-model testbench.</li>
+        </ul>
+        <div class="tags"><span class="tag">Floating point</span><span class="tag">Datapath</span><span class="tag">ML hardware</span></div>
+        <div class="links"><a class="btn ghost sm" href="https://github.com/Aaidaahmed/fp8-mac-engine" target="_blank" rel="noopener">Follow progress ↗</a></div>
+      </div>
+      <figure class="media w" id="fp8w">
+        <div class="w-title">Click bits to flip them <span>FP8 · E4M3 · bias 7</span></div>
+        <div class="fp-row"><span class="fp-n">A</span><div class="bits" data-op="a"></div><span class="fp-v" id="va"></span></div>
+        <div class="fp-row"><span class="fp-n">B</span><div class="bits" data-op="b"></div><span class="fp-v" id="vb"></span></div>
+        <div class="fp-key"><span class="ks">sign</span><span class="ke">exponent</span><span class="km">mantissa</span></div>
+        <div class="fp-dp">
+          <div><span class="w-k">sign</span><span id="d-s"></span></div>
+          <div><span class="w-k">exponent</span><span id="d-e"></span></div>
+          <div><span class="w-k">significand</span><span id="d-m"></span></div>
+          <div class="hl"><span class="w-k">A × B</span><span id="d-p"></span></div>
+        </div>
+        <div class="fp-acc">
+          <div><span class="w-k">Accumulator</span><b id="acc">0</b><span class="w-k" id="acc-n">0 MACs</span></div>
+          <button class="run" id="mac-go">MAC ▸ acc += A×B</button><button id="mac-rst">Reset</button>
+        </div>
+        <figcaption>The same math my RTL does: XOR the signs, add exponents and subtract the bias, multiply the 1.m significands. (Final rounding back to FP8 is the part I'm building now.)</figcaption>
+      </figure>
+    </article>
+  </section>
 
-        <!-- CONTACT SECTION -->
-        <section id="contact" class="section contact-section">
+  <section id="skills">
+    <div class="sec-head reveal"><span class="num">02</span><h2>Skills</h2></div>
+    <div class="pins reveal">
+      <div class="pin"><h4>HDL &amp; languages</h4><div class="chips"><span class="chip">Verilog</span><span class="chip">SystemVerilog</span><span class="chip">C</span><span class="chip">Python</span><span class="chip">Bash</span></div></div>
+      <div class="pin"><h4>Design</h4><div class="chips"><span class="chip">RTL design</span><span class="chip">FSMs</span><span class="chip">Datapath &amp; control</span><span class="chip">RISC-V ISA</span><span class="chip">AMBA AHB / APB</span><span class="chip">On-chip interconnect</span><span class="chip">Floating-point arithmetic</span></div></div>
+      <div class="pin"><h4>Verification</h4><div class="chips"><span class="chip">Self-checking testbenches</span><span class="chip">Directed tests</span><span class="chip">Regression</span><span class="chip">Protocol checks</span><span class="chip">Waveform debug</span></div></div>
+      <div class="pin"><h4>EDA &amp; tools</h4><div class="chips"><span class="chip">Synopsys VCS</span><span class="chip">Verdi</span><span class="chip">DVE</span><span class="chip">Cadence Virtuoso</span><span class="chip">Icarus Verilog</span><span class="chip">GTKWave</span><span class="chip">Git</span><span class="chip">Linux</span></div></div>
+    </div>
+  </section>
 
-            <p class="section-label">05 / CONTACT</p>
+  <section id="about">
+    <div class="two">
+      <div class="about reveal">
+        <div class="sec-head"><span class="num">03</span><h2>About</h2></div>
+        <p>I'm a first-year MS Electrical Engineering student at San José State, focused on digital design and computer architecture. I got hooked during my B.Tech in ECE at VIT Chennai, when I realized every instruction a program runs comes down to logic someone had to design and verify by hand.</p>
+        <p>I like projects where I can see the whole picture: write the RTL, write the testbench that tries to break it, then trace the waveforms until every signal makes sense. I document everything — every repo has block diagrams, walkthroughs, and the commands to reproduce my results.</p>
+        <p>I'm looking for internships in <b>RTL design, design verification, or SoC integration</b>.</p>
+      </div>
+      <div class="reveal">
+        <div class="sec-head"><span class="num">04</span><h2>Education</h2></div>
+        <div class="edu">
+          <div class="edu-item">
+            <!-- Add your expected graduation date, e.g. "Aug 2026 – May 2028 (expected)" -->
+            <div class="when">Fall 2026 – present</div>
+            <h4>San José State University</h4>
+            <p>M.S. Electrical Engineering · Digital design &amp; VLSI</p>
+            <!-- Optional: add a coursework line, e.g. <p>Coursework: Advanced Digital Design, SoC Design, ...</p> -->
+          </div>
+          <div class="edu-item">
+            <div class="when">Sep 2021 – Jul 2025</div>
+            <h4>Vellore Institute of Technology, Chennai</h4>
+            <p>B.Tech Electronics &amp; Communication Engineering</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            <h2>Let's build something together.</h2>
+  <div class="contact reveal" id="contact">
+    <div>
+      <h2>Let's talk hardware.</h2>
+      <p>Hiring for RTL or verification roles, or want to dig into one of my designs? Email gets the fastest reply.</p>
+    </div>
+    <div class="clinks">
+      <a href="mailto:aaidafadilaahmed.sadiqahmed@sjsu.edu"><span>Email</span><span>↗</span></a>
+      <a href="https://www.linkedin.com/in/aaida-ahmed123/" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>
+      <a href="https://github.com/Aaidaahmed" target="_blank" rel="noopener"><span>GitHub</span><span>↗</span></a>
+      <a href="resume.pdf" target="_blank" rel="noopener"><span>Résumé (PDF)</span><span>↓</span></a>
+    </div>
+  </div>
 
-            <p>
-                Interested in digital design, RTL development,
-                or semiconductor engineering? I'd love to connect.
-            </p>
+  <footer>
+    <span>© 2026 Aaida Ahmed</span>
+    <span>Hand-written HTML/CSS · hosted on GitHub Pages</span>
+  </footer>
+</main>
 
-            <div class="contact-links">
-                <a href="https://github.com/Aaidaahmed" target="_blank">GitHub ↗</a>
-                <a href="https://www.linkedin.com/in/aaida-ahmed123/" target="_blank">LinkedIn ↗</a>
-                <a href="mailto:aaidafadilaahmed.sadiqahmed@sjsu.edu">Email ↗</a>
-            </div>
+<script>
+  // Fade sections in as they scroll into view
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // ---- Interactive datapath ----
+  (function(){
+    const I = {
+      add:{asm:"add x3, x1, x2",hex:"0x002081B3",fmt:"R-type",cnt:"instret++",steps:[
+        {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The PC sends its address to instruction memory, which returns <code>0x002081B3</code>."},
+        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> Opcode <code>0110011</code> means R-type. The register file reads <code>x1</code> and <code>x2</code>."},
+        {b:["alu"],w:["w_rf_alu_a","w_rf_alu_b"],t:"<b>Execute.</b> funct3/funct7 select ADD, so the ALU computes <code>x1 + x2</code>."},
+        null,
+        {b:["wb","rf","npc","pc","cnt"],w:["w_alu_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the ALU result and writes <code>x3</code>. PC ← PC + 4."}]},
+      lw:{asm:"lw x10, 0(x1)",hex:"0x0000A503",fmt:"I-type · load",cnt:"loads++",steps:[
+        {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0000A503</code>."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> It's a load (<code>funct3 = 010</code>, word). The register file reads base <code>x1</code> and the immediate generator sign-extends offset 0."},
+        {b:["alu"],w:["w_rf_alu_a","w_imm_alu"],t:"<b>Execute.</b> The ALU computes the effective address <code>x1 + 0</code>."},
+        {b:["dmem"],w:["w_alu_dmem"],t:"<b>Memory.</b> Data memory returns the 32-bit word at that address. Byte and halfword loads sign- or zero-extend here."},
+        {b:["wb","rf","npc","pc","cnt"],w:["w_dmem_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks memory data and writes <code>x10</code>. The load counter increments."}]},
+      sw:{asm:"sw x5, 4(x1)",hex:"0x0050A223",fmt:"S-type · store",cnt:"stores++",steps:[
+        {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0050A223</code>."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> S-type: the immediate is split across two fields, so the generator stitches <code>imm[11:5]</code> and <code>imm[4:0]</code> back together. The register file reads <code>x1</code> and <code>x5</code>."},
+        {b:["alu"],w:["w_rf_alu_a","w_imm_alu"],t:"<b>Execute.</b> The ALU computes the address <code>x1 + 4</code>."},
+        {b:["dmem","cnt"],w:["w_alu_dmem","w_rf_dmem"],t:"<b>Memory.</b> <code>x5</code> is written to memory. If the address is <code>0x1000_0000</code>, the write goes to the GPIO register instead. That's memory-mapped I/O."},
+        {b:["npc","pc"],w:["w_npc_pc"],t:"<b>Write-back skipped.</b> A store writes no register. PC ← PC + 4."}]},
+      beq:{asm:"beq x1, x2, +8",hex:"0x00208463",fmt:"B-type · branch",cnt:"branches++",steps:[
+        {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x00208463</code>."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> B-type: the immediate generator reassembles the scrambled offset bits into +8. The register file reads <code>x1</code> and <code>x2</code>."},
+        {b:["bru"],w:["w_rf_bru"],t:"<b>Execute.</b> The branch unit compares <code>x1 == x2</code>."},
+        null,
+        {b:["npc","pc","cnt"],w:["w_bru_npc","w_npc_pc"],t:"<b>Next PC.</b> If equal, PC ← PC + 8 and the taken-branch counter increments. Otherwise PC ← PC + 4."}]},
+      mac:{asm:"mac x6, x1, x2",hex:"custom opcode",fmt:"Custom extension",cnt:"mac_ops++",steps:[
+        {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The instruction uses an opcode I added to the core. It's not in the base RV32I spec."},
+        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> The decoder routes it to the MAC unit. The register file reads <code>rs1</code>, <code>rs2</code>, and the <i>old</i> value of <code>rd</code>."},
+        {b:["mac"],w:["w_rf_mac"],t:"<b>Execute.</b> The MAC unit computes <code>rd + rs1 × rs2</code>. In my testbench that's 4 + 2 × 3 = 10."},
+        null,
+        {b:["wb","rf","npc","pc","cnt"],w:["w_mac_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the MAC result, so <code>x6 = 10</code>. The MAC event counter increments."}]}
+    };
+    const $=id=>document.getElementById(id), stages=[...document.querySelectorAll('#dp-stages li')];
+    const allB=[...document.querySelectorAll('.dp-svg .blocks g')], allW=[...document.querySelectorAll('.dp-svg .wires path')];
+    const skipMsg=["","","","<b>Memory skipped.</b> This instruction doesn't access data memory.",""];
+    let cur="add", k=-1, timer=null;
+    function clear(){allB.forEach(g=>g.classList.remove('on','was'));allW.forEach(p=>p.classList.remove('on','was'));stages.forEach(s=>s.className='');}
+    function render(){
+      clear(); const st=I[cur].steps;
+      for(let i=0;i<=k;i++){
+        const s=st[i], cls=i===k?'on':'was';
+        stages[i].className=i===k?'cur':(s?'done':'skip');
+        if(!s) continue;
+        s.b.forEach(b=>$('b_'+b).classList.add(cls)); s.w.forEach(w=>$(w).classList.add(cls));
+      }
+      if(k>=0){ const s=st[k]; $('dp-explain').innerHTML = s ? s.t : skipMsg[k]; if(st[k]===null) stages[k].className='cur skip'; }
+      else $('dp-explain').innerHTML="Press Play, or step through it one stage at a time.";
+    }
+    function load(n){stop();cur=n;k=-1;const d=I[n];$('dp-asm').textContent=d.asm;$('dp-hex').textContent=d.hex;$('dp-fmt').textContent=d.fmt;$('cnt-txt').textContent=d.cnt;
+      document.querySelectorAll('.dp-instrs button').forEach(b=>b.classList.toggle('on',b.dataset.i===n));render();}
+    function step(){ if(k>=4){k=-1;} k++; render(); }
+    function stop(){clearInterval(timer);timer=null;$('dp-play').textContent='▶ Play';}
+    function play(){ if(timer){stop();return;} if(k>=4)k=-1; step(); $('dp-play').textContent='❚❚ Pause';
+      timer=setInterval(()=>{ if(k>=4){stop();return;} step(); },1700); }
+    document.querySelectorAll('.dp-instrs button').forEach(b=>b.onclick=()=>{load(b.dataset.i);play();});
+    $('dp-step').onclick=()=>{stop();step();}; $('dp-play').onclick=play; $('dp-reset').onclick=()=>{stop();k=-1;render();};
+    render();
+  })();
+  // ---- shared waveform helpers ----
+  const SVGNS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
 
-        </section>
+  // ---- RISC-V GPIO LEDs ----
+  (function(){const seq=[1,3,7,0];let i=0;const leds=[...document.querySelectorAll('#leds b')].reverse(),v=document.getElementById('gpio-v');
+    function tick(){const n=seq[i%4];leds.forEach((b,k)=>b.classList.toggle('on',!!(n>>k&1)));v.textContent='0x'+n.toString(16);i++;}
+    tick();setInterval(tick,900);})();
 
-    </main>
+  // ---- AHB -> APB bridge simulator ----
+  (function(){
+    const svg=document.getElementById('ahb-wave'),log=document.getElementById('ahb-log');
+    let dir='w',ws=1,err=false,timer=null;
+    const X0=86,N=9,W=(512-X0)/N,RH=24,TOP=10;
+    function model(){
+      const cyc=[];const last=2+ws;
+      for(let c=0;c<N;c++){
+        let s={st:'IDLE',hsel:0,hro:1,psel:0,pen:0,prdy:0,perr:0,data:null};
+        if(c===0){s.hsel=1;}
+        else if(c===1){s.st='SETUP';s.hro=0;s.psel=1;}
+        else if(c<=last){s.st='ENABLE';s.hro=0;s.psel=1;s.pen=1;s.prdy=c===last?1:0;s.perr=(err&&c===last)?1:0;}
+        if(dir==='w'&&c>=1&&c<=last)s.data='ABCD1234';
+        if(dir==='r'&&c===last&&!err)s.data='CAFEBABE';
+        cyc.push(s);
+      }
+      return cyc;
+    }
+    function msg(c,cyc){
+      const last=2+ws,s=cyc[c];
+      if(c===0)return `<b>Cycle 0 · IDLE.</b> The AHB master starts a ${dir==='w'?'write':'read'} (HSEL=1, HTRANS=NONSEQ). The bridge latches the address.`;
+      if(c===1)return `<b>Cycle 1 · SETUP.</b> PSEL=1, PENABLE=0. The bridge drives HREADYOUT low to stall the AHB master.`;
+      if(c<last)return `<b>Cycle ${c} · ENABLE.</b> PENABLE=1, but PREADY=0: the peripheral isn't ready, so address, data and control are held stable.`;
+      if(c===last)return `<b>Cycle ${c} · ENABLE.</b> PREADY=1, so the transfer completes${err?' with <b>PSLVERR=1</b>':''}.`;
+      if(c===last+1)return `<b>Cycle ${c} · IDLE.</b> HREADYOUT=1 releases the master${err?'. The error goes back on <b>HRESP</b>':(dir==='r'?' with HRDATA = 0xCAFEBABE':'')}. APB transfer took ${2+ws} cycles (2 + ${ws} wait).`;
+      return null;
+    }
+    function draw(upto){
+      svg.innerHTML='';const cyc=model();
+      const rows=[['CLK','clk'],['HSEL','hsel'],['HREADYOUT','hro'],['PSEL','psel'],['PENABLE','pen'],['PREADY','prdy'],['PSLVERR','perr'],[dir==='w'?'PWDATA':'PRDATA','data']];
+      for(let c=0;c<=N;c++)el('line',{x1:X0+c*W,y1:4,x2:X0+c*W,y2:TOP+RH*rows.length,stroke:'#1C222B'},svg);
+      const clip=el('clipPath',{id:'ahbclip'},el('defs',{},svg));el('rect',{x:0,y:0,width:X0+(upto+1)*W,height:300},clip);
+      const g=el('g',{'clip-path':'url(#ahbclip)'},svg);
+      rows.forEach(([name,key],r)=>{
+        const y=TOP+r*RH,yh=y+4,yl=y+17,ym=(yh+yl)/2;
+        el('text',{x:6,y:y+15,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:'#8C96A3'},svg).textContent=name;
+        let d='';
+        if(key==='clk'){d=`M${X0} ${yl}`;for(let c=0;c<N;c++){const x=X0+c*W;d+=` L${x} ${yh} L${x+W/2} ${yh} L${x+W/2} ${yl} L${x+W} ${yl}`;}
+          el('path',{d,fill:'none',stroke:'#7FB8FF','stroke-width':1.4},g);}
+        else if(key==='data'){
+          for(let c=0;c<N;c++){const a=X0+c*W,b=a+W,v=cyc[c].data,pv=c>0?cyc[c-1].data:null,nv=c<N-1?cyc[c+1].data:null;
+            if(v){const l=pv===v?a:a+3,rr=nv===v?b:b-3;el('path',{d:`M${l} ${pv===v?yh:ym} ${pv===v?'':`L${a+3} ${yh}`} L${rr} ${yh} ${nv===v?'':`L${b} ${ym}`} M${l} ${pv===v?yl:ym} ${pv===v?'':`L${a+3} ${yl}`} L${rr} ${yl} ${nv===v?'':`L${b} ${ym}`}`,fill:'none',stroke:'#E8C36A','stroke-width':1.3},g);
+              if(pv!==v){const end=cyc.findIndex((s,k)=>k>c&&s.data!==v);const span=((end<0?N:end)-c)*W;el('text',{x:a+span/2,y:ym+3.5,'text-anchor':'middle','font-family':'IBM Plex Mono,monospace','font-size':9,fill:'#E8C36A'},g).textContent=v;}}
+            else el('path',{d:`M${a} ${ym} L${b} ${ym}`,stroke:'#4A5361','stroke-width':1.3},g);}
+        } else {
+          let cur=cyc[0][key];d=`M${X0} ${cur?yh:yl}`;
+          for(let c=1;c<N;c++){const x=X0+c*W,v=cyc[c][key];if(v!==cur){d+=` L${x} ${cur?yh:yl} L${x} ${v?yh:yl}`;cur=v;}}
+          d+=` L${X0+N*W} ${cur?yh:yl}`;
+          el('path',{d,fill:'none',stroke:key==='perr'?'#FF7B7B':'#46E3A0','stroke-width':1.5},g);
+        }
+      });
+      if(upto>=0&&upto<N)el('rect',{x:X0+upto*W,y:4,width:W,height:TOP+RH*rows.length-4,fill:'#E07A3F',opacity:.12},svg);
+      document.querySelectorAll('#ahbw .st').forEach(s=>s.classList.remove('on'));
+      if(upto>=0&&upto<N)document.getElementById('st-'+cyc[upto].st).classList.add('on');
+      return cyc;
+    }
+    function run(){clearInterval(timer);let c=0;const stop=3+ws;const cyc=draw(0);log.innerHTML=msg(0,cyc);
+      timer=setInterval(()=>{c++;if(c>stop){clearInterval(timer);draw(N);document.querySelectorAll('#ahbw .st').forEach(s=>s.classList.remove('on'));document.getElementById('st-IDLE').classList.add('on');return;}
+        const cy=draw(c);const m=msg(c,cy);if(m)log.innerHTML=m;},950);}
+    document.querySelectorAll('#ahb-dir button').forEach(b=>b.onclick=()=>{dir=b.dataset.v;document.querySelectorAll('#ahb-dir button').forEach(x=>x.classList.toggle('on',x===b));run();});
+    document.getElementById('ws-m').onclick=()=>{ws=Math.max(0,ws-1);document.getElementById('ws').textContent=ws;run();};
+    document.getElementById('ws-p').onclick=()=>{ws=Math.min(3,ws+1);document.getElementById('ws').textContent=ws;run();};
+    document.getElementById('ahb-err').onchange=e=>{err=e.target.checked;run();};
+    document.getElementById('ahb-run').onclick=run;
+    draw(N);document.getElementById('st-IDLE').classList.add('on');
+  })();
 
+  // ---- Ring bus simulator (ONE token for the whole hierarchical bus) ----
+  (function(){
+    const svg=document.getElementById('ring-svg'),log=document.getElementById('ring-log'),hint=document.getElementById('ring-hint');
+    const R=[{cx:140,cy:140,r:88},{cx:380,cy:140,r:88}];
+    const nodes=[{id:0,ring:0,a:270},{id:1,ring:0,a:180},{id:2,ring:0,a:90},{id:3,ring:1,a:270},{id:4,ring:1,a:0},{id:5,ring:1,a:90}];
+    const pos=(ring,a)=>{const c=R[ring],t=a*Math.PI/180;return [c.cx+c.r*Math.cos(t),c.cy+c.r*Math.sin(t)];};
+    // Path position s in [0,720): ring 0 starting at the router (0..360), then ring 1 starting at the router (360..720)
+    const sOf=n=>n.ring===0?n.a:360+((n.a-180+360)%360);
+    const xyOf=s=>s<360?pos(0,s):pos(1,180+(s-360));
+    R.forEach((c,i)=>{el('circle',{cx:c.cx,cy:c.cy,r:c.r,fill:'none',stroke:'#15171A','stroke-width':1.5},svg);
+      el('text',{x:c.cx,y:c.cy+4,fill:'#B5B1A6','font-size':12},svg).textContent='ring '+i;});
+    el('rect',{x:224,y:122,width:72,height:36,rx:5,fill:'#15171A'},svg);el('text',{x:260,y:144,fill:'#F6F5F1'},svg).textContent='ROUTER';
+    const nodeEls=nodes.map(n=>{const [x,y]=pos(n.ring,n.a);const g=el('g',{class:'node',tabindex:0,role:'button','aria-label':'Device '+n.id},svg);
+      el('rect',{x:x-34,y:y-16,width:68,height:32,rx:5},g);el('text',{x,y:y+4,fill:'#15171A'},g).textContent='DEV '+n.id;
+      g.onclick=()=>pick(n.id);g.onkeydown=e=>{if(e.key==='Enter')pick(n.id);};return g;});
+    const tok=el('circle',{r:7,fill:'#E07A3F',stroke:'#fff','stroke-width':1.5},svg);
+    const tl=el('text',{fill:'#B4531F','font-size':9},svg);tl.textContent='token';
+    const pkt=el('g',{style:'display:none'},svg);el('rect',{x:-14,y:-9,width:28,height:18,rx:3,fill:'#147A50'},pkt);el('text',{x:0,y:4,fill:'#fff','font-size':9},pkt).textContent='PKT';
+    let s=500,src=null,dst=null,job=null,last=null;const SPEED=130;
+    const passes=(prev,step,target)=>{const d=((target-prev)%720+720)%720;return d<=step;};
+    function pick(id){
+      if(job)return;
+      if(src===null){src=id;nodeEls[id].classList.add('src');hint.innerHTML='Now click a <b>destination</b>.';return;}
+      if(id===src)return;
+      dst=id;nodeEls[id].classList.add('dst');
+      const a=nodes[src],b=nodes[dst];
+      job={phase:'wait',from:sOf(a),to:sOf(b),cross:a.ring!==b.ring};
+      log.innerHTML=`<b>DEV ${src}</b> has a packet for <b>DEV ${dst}</b>. There's only one token on the whole bus, so it waits for that token to come around…`;
+      hint.textContent='Packet in flight…';
+      const [x,y]=pos(a.ring,a.a);pkt.setAttribute('transform',`translate(${x},${y-26})`);pkt.style.display='';
+    }
+    function finish(){
+      log.innerHTML=`Delivered to <b>DEV ${dst}</b>${job.cross?' after crossing the router':''}. DEV ${dst} releases the token, and it keeps circulating for the next sender.`;
+      const a=src,b=dst;setTimeout(()=>{nodeEls[a].classList.remove('src');nodeEls[b].classList.remove('dst');pkt.style.display='none';},1200);
+      job=null;src=dst=null;hint.innerHTML='Click a <b>source</b> device, then a <b>destination</b>.';
+    }
+    function frame(t){
+      const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;const step=SPEED*dt,prev=s;
+      let next=(s+step)%720;
+      if(job){
+        if(job.phase==='wait'&&passes(prev,step,job.from)){next=job.from;job.phase='ride';log.innerHTML=`The token reaches <b>DEV ${src}</b>. It grabs the token and sends the packet with it.`;}
+        else if(job.phase==='ride'){
+          if((passes(prev,step,0)||passes(prev,step,360))&&job.cross)log.innerHTML=`Packet and token pass through the <b>router</b> onto the other ring, toward <b>DEV ${dst}</b>.`;
+          if(passes(prev,step,job.to)){next=job.to;s=next;finish();}
+        }
+      }
+      s=next;const [x,y]=xyOf(s);tok.setAttribute('cx',x);tok.setAttribute('cy',y);tl.setAttribute('x',x);tl.setAttribute('y',y-11);tl.setAttribute('text-anchor','middle');
+      const riding=job&&job.phase==='ride';tl.style.display=riding?'none':'';
+      if(riding){pkt.setAttribute('transform',`translate(${x},${y-24})`);}
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    document.getElementById('ring-rand').onclick=()=>{if(job)return;nodeEls.forEach(n=>n.classList.remove('src','dst'));src=null;
+      const a=Math.floor(Math.random()*6);let b;do{b=Math.floor(Math.random()*6);}while(b===a);pick(a);pick(b);};
+  })();
 
-    <!-- FOOTER -->
-    <footer>
-        <p>Designed & built by Aaida Ahmed · 2026</p>
-    </footer>
-
-    <script src="script.js"></script>
-
+  // ---- FP8 E4M3 MAC playground ----
+  (function(){
+    const v={a:0b00111100,b:0b01000000};let acc=0,n=0;
+    const dec=x=>{const s=x>>7,e=(x>>3)&15,m=x&7;if(e===15&&m===7)return {s,e,m,val:NaN};
+      const val=(s?-1:1)*(e===0?Math.pow(2,-6)*(m/8):Math.pow(2,e-7)*(1+m/8));return {s,e,m,val,sub:e===0};};
+    const fmt=x=>isNaN(x)?'NaN':(Math.abs(x)>=1000||(Math.abs(x)<0.01&&x!==0)?x.toExponential(3):(+x.toFixed(6)).toString());
+    const bin=(x,w)=>x.toString(2).padStart(w,'0');
+    document.querySelectorAll('#fp8w .bits').forEach(box=>{const op=box.dataset.op;
+      for(let i=7;i>=0;i--){const b=document.createElement('button');b.className=i===7?'s':(i>=3?'e':'m');b.dataset.bit=i;b.setAttribute('aria-label',`${op.toUpperCase()} bit ${i}`);
+        b.onclick=()=>{v[op]^=(1<<i);render();};box.appendChild(b);}});
+    function render(){
+      document.querySelectorAll('#fp8w .bits').forEach(box=>{const x=v[box.dataset.op];box.querySelectorAll('button').forEach(b=>{const on=(x>>b.dataset.bit)&1;b.textContent=on;b.classList.toggle('one',!!on);});});
+      const A=dec(v.a),B=dec(v.b);
+      document.getElementById('va').textContent=fmt(A.val)+(A.sub?' (sub)':'');document.getElementById('vb').textContent=fmt(B.val)+(B.sub?' (sub)':'');
+      document.getElementById('d-s').textContent=`${A.s} ⊕ ${B.s} = ${A.s^B.s}`;
+      const ea=A.e||1,eb=B.e||1;document.getElementById('d-e').textContent=`${ea} + ${eb} − 7 = ${ea+eb-7}`;
+      const ma=(A.e?8:0)+A.m,mb=(B.e?8:0)+B.m;
+      document.getElementById('d-m').textContent=`${A.e?1:0}.${bin(A.m,3)} × ${B.e?1:0}.${bin(B.m,3)} = ${(ma*mb/64).toString()}`;
+      document.getElementById('d-p').textContent=fmt(A.val*B.val);
+    }
+    document.getElementById('mac-go').onclick=()=>{const p=dec(v.a).val*dec(v.b).val;if(isNaN(p))return;acc+=p;n++;document.getElementById('acc').textContent=fmt(acc);document.getElementById('acc-n').textContent=n+' MAC'+(n===1?'':'s');};
+    document.getElementById('mac-rst').onclick=()=>{acc=0;n=0;document.getElementById('acc').textContent='0';document.getElementById('acc-n').textContent='0 MACs';};
+    render();
+  })();
+</script>
 </body>
 </html>
