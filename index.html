@@ -157,7 +157,14 @@
   .dp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .dp-svg{width:100%;min-width:640px;height:auto;display:block}
   .dp-svg .wires path{fill:none;stroke:#CFCBC0;stroke-width:2;transition:stroke .3s}
-  .dp-svg .wires path.was{stroke:#E8B593}
+  .dp-svg .wires path{marker-end:url(#ah)}
+  .dp-svg .wires path.was{stroke:#E8B593;marker-end:url(#ahOn)}
+  .dp-svg .wires path.on{marker-end:url(#ahOn)}
+  .dp-svg .wires path.ctl{stroke:#B9C6E0;stroke-width:1.4;stroke-dasharray:4 3;marker-end:url(#ahC)}
+  .dp-svg .wires path.ctl.was{stroke:#8FA3CF;marker-end:url(#ahCOn)}
+  .dp-svg .wires path.ctl.on{stroke:#2A4382;stroke-width:2;marker-end:url(#ahCOn)}
+  .dp-svg .cnote text{font-family:var(--mono);font-size:9px;fill:#5A6FA0}
+  .dp-svg .legend text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
   .dp-svg .wires path.on{stroke:var(--copper);stroke-width:3;stroke-dasharray:8 6;animation:flow .6s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-14}}
   .dp-svg .blocks rect,.dp-svg .blocks path{fill:var(--paper);stroke:#9A968B;stroke-width:1.5;transition:fill .3s,stroke .3s}
@@ -410,7 +417,14 @@
       </div>
 
       <div class="dp-scroll"><svg class="dp-svg" viewBox="0 0 960 420" role="img" aria-label="Single-cycle RISC-V datapath; the blocks and wires used by the selected instruction light up stage by stage">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#BDB9AE"/></marker>
+          <marker id="ahOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B4531F"/></marker>
+          <marker id="ahC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9AAAD0"/></marker>
+          <marker id="ahCOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2A4382"/></marker>
+        </defs>
         <g class="wires">
+          <path id="w_pc_npc" d="M55 168 V112"/>
           <path id="w_npc_pc" d="M75 112 V168"/>
           <path id="w_pc_imem" d="M112 200 H148"/>
           <path id="w_imem_dec" d="M252 185 H275 V90 H298"/>
@@ -430,15 +444,24 @@
           <path id="w_dmem_wb" d="M752 215 H818"/>
           <path id="w_mac_wb" d="M572 330 H795 V250 H818"/>
           <path id="w_wb_rf" d="M882 220 H935 V405 H285 V255 H298"/>
+          <!-- control signals from the decoder -->
+          <path class="ctl" id="c_bus" d="M410 112 H430 V132 H890 V93"/>
+          <path class="ctl" id="c_rf" d="M355 118 V168"/>
+          <path class="ctl" id="c_bru" d="M410 100 H478"/>
+          <path class="ctl" id="c_bmux" d="M456 132 V222"/>
+          <path class="ctl" id="c_alu" d="M525 132 V176"/>
+          <path class="ctl" id="c_mac" d="M590 132 V310 H573"/>
+          <path class="ctl" id="c_dmem" d="M695 132 V168"/>
+          <path class="ctl" id="c_wb" d="M850 132 V168"/>
         </g>
         <g class="blocks">
           <g id="b_npc"><rect x="40" y="58" width="70" height="52" rx="6"/><text x="75" y="80">NEXT PC</text><text x="75" y="96" class="s">+4 / target</text></g>
           <g id="b_pc"><rect x="40" y="170" width="70" height="60" rx="6"/><text x="75" y="205">PC</text></g>
           <g id="b_imem"><rect x="150" y="160" width="100" height="80" rx="6"/><text x="200" y="196">INSTR</text><text x="200" y="212">MEM</text></g>
           <g id="b_dec"><rect x="300" y="62" width="110" height="56" rx="6"/><text x="355" y="88">DECODER</text><text x="355" y="104" class="s">+ control</text></g>
-          <text x="355" y="134" class="note" text-anchor="middle">RegWrite · MemWrite · ALUSrc · WBSel</text>
-          <text x="447" y="300" class="note" text-anchor="end">rs1·rs2·rd</text>
-          <text x="28" y="372" class="note">branch offset → PC + imm</text>
+          
+          
+          
           <g id="b_rf"><rect x="300" y="170" width="110" height="104" rx="6"/><text x="355" y="216">REGISTER</text><text x="355" y="232">FILE</text></g>
           <g id="b_imm"><rect x="300" y="310" width="110" height="50" rx="6"/><text x="355" y="340">IMM GEN</text></g>
           <g id="b_bru"><rect x="480" y="60" width="90" height="50" rx="6"/><text x="525" y="90">BRANCH</text></g>
@@ -449,6 +472,10 @@
           <g id="b_bmux"><path d="M446 222 L466 228 L466 254 L446 260 Z"/><text x="456" y="275" class="s">ALUSrc</text></g>
           <g id="b_cnt"><rect x="820" y="40" width="110" height="50" rx="6"/><text x="875" y="62">PERF CTRS</text><text x="875" y="78" class="s" id="cnt-txt">instret</text></g>
         </g>
+          <g class="cnote"><text x="360" y="152">RegWrite</text><text x="474" y="97" text-anchor="end">br_type</text><text x="531" y="152">ALUOp</text><text x="595" y="290">mac_en</text><text x="701" y="152">MemWrite</text><text x="856" y="152">WBSel</text><text x="896" y="118">events</text></g>
+          <g class="legend"><line x1="640" y1="16" x2="664" y2="16" stroke="#BDB9AE" stroke-width="2"/><text x="670" y="20">data</text><line x1="712" y1="16" x2="736" y2="16" stroke="#9AAAD0" stroke-width="1.5" stroke-dasharray="4 3"/><text x="742" y="20">control (from decoder)</text></g>
+          <text x="447" y="300" class="note" text-anchor="end">rs1·rs2·rd</text>
+          <text x="28" y="372" class="note">branch offset → PC + imm</text>
       </svg></div>
 
       <div class="dp-foot">
@@ -535,7 +562,7 @@
         </div>
         <svg class="ring" id="ring-svg" viewBox="0 0 520 290" aria-label="Two rings joined by a router; one token circulates the whole bus"></svg>
         <div class="rx"><span class="w-k">Receiver FSM · <span id="rx-dev">—</span></span><span class="rx-st" data-s="IDLE">IDLE</span><span class="rx-st" data-s="GET_DEST">GET_DEST</span><span class="rx-st" data-s="GET_SRC">GET_SRC</span><span class="rx-st" data-s="GET_CMD">GET_CMD</span><span class="rx-st" data-s="GET_DATA">GET_DATA</span></div>
-        <figcaption id="ring-log">One token circulates through the whole bus. A device sends only after capturing it, then puts it back on the bus after its END word. Packets for the same ring stay local; packets for the other ring cross the router. Illustrative topology: device count and router details are simplified.</figcaption>
+        <figcaption id="ring-log">One token circulates through the whole bus. A device sends only after capturing it, and the token travels right behind its packet. Packets for the same ring stay local; packets for the other ring cross the router. Illustrative topology: device count and router details are simplified.</figcaption>
       </figure>
     </article>
 
@@ -639,34 +666,34 @@
     const I = {
       add:{asm:"add x3, x1, x2",hex:"0x002081B3",fmt:"R-type",cnt:"instret++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The PC sends its address to instruction memory, which returns <code>0x002081B3</code>."},
-        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> Opcode <code>0110011</code> means R-type. The register file reads <code>x1</code> and <code>x2</code>."},
+        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf","c_bus","c_rf","c_bmux","c_alu","c_wb"],t:"<b>Decode.</b> Opcode <code>0110011</code> means R-type. The register file reads <code>x1</code> and <code>x2</code>. Control: RegWrite=1, ALUSrc=reg, ALUOp=ADD, WBSel=ALU."},
         {b:["alu","bmux"],w:["w_rf_alu_a","w_rf_alu_b","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the register (not the immediate) for operand B, and funct3/funct7 select ADD, so the ALU computes <code>x1 + x2</code>."},
         null,
-        {b:["wb","rf","npc","pc","cnt"],w:["w_alu_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> RegWrite=1, and WBSel picks the ALU result, so <code>x3</code> is written at the clock edge. PC ← PC + 4."}]},
+        {b:["wb","rf","npc","pc","cnt"],w:["c_bus","w_alu_wb","w_wb_rf","w_pc_npc","w_npc_pc"],t:"<b>Write-back.</b> RegWrite=1, and WBSel picks the ALU result, so <code>x3</code> is written at the clock edge. PC ← PC + 4."}]},
       lw:{asm:"lw x10, 0(x1)",hex:"0x0000A503",fmt:"I-type · load",cnt:"loads++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0000A503</code>."},
-        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> It's a load (<code>funct3 = 010</code>, word). The register file reads base <code>x1</code> and the immediate generator sign-extends offset 0."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm","c_bus","c_rf","c_bmux","c_alu","c_dmem","c_wb"],t:"<b>Decode.</b> It's a load (<code>funct3 = 010</code>, word). The register file reads base <code>x1</code> and the immediate generator sign-extends offset 0. Control: RegWrite=1, ALUSrc=imm, MemRead=1, WBSel=MEM."},
         {b:["alu","bmux"],w:["w_rf_alu_a","w_imm_alu","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the immediate, so the ALU computes the effective address <code>x1 + 0</code>."},
         {b:["dmem"],w:["w_alu_dmem"],t:"<b>Memory.</b> Data memory returns the 32-bit word at that address. Byte and halfword loads sign- or zero-extend here."},
-        {b:["wb","rf","npc","pc","cnt"],w:["w_dmem_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks memory data and writes <code>x10</code>. The load counter increments."}]},
+        {b:["wb","rf","npc","pc","cnt"],w:["c_bus","w_dmem_wb","w_wb_rf","w_pc_npc","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks memory data and writes <code>x10</code>. The load counter increments."}]},
       sw:{asm:"sw x5, 4(x1)",hex:"0x0050A223",fmt:"S-type · store",cnt:"stores++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0050A223</code>."},
-        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> S-type: the immediate is split across two fields, so the generator stitches <code>imm[11:5]</code> and <code>imm[4:0]</code> back together. The register file reads <code>x1</code> and <code>x5</code>."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm","c_bus","c_bmux","c_alu","c_dmem"],t:"<b>Decode.</b> S-type: the immediate is split across two fields, so the generator stitches <code>imm[11:5]</code> and <code>imm[4:0]</code> back together. The register file reads <code>x1</code> and <code>x5</code>. Control: RegWrite=0, ALUSrc=imm, MemWrite=1."},
         {b:["alu","bmux"],w:["w_rf_alu_a","w_imm_alu","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the immediate, so the ALU computes the address <code>x1 + 4</code>."},
-        {b:["dmem","cnt"],w:["w_alu_dmem","w_rf_dmem"],t:"<b>Memory.</b> MemWrite=1, so <code>x5</code> is written to memory. If the address is <code>0x1000_0000</code>, the write goes to the GPIO register instead. That's memory-mapped I/O."},
-        {b:["npc","pc"],w:["w_npc_pc"],t:"<b>Write-back skipped.</b> RegWrite=0, so a store writes no register. PC ← PC + 4."}]},
+        {b:["dmem","cnt"],w:["w_alu_dmem","w_rf_dmem","c_bus"],t:"<b>Memory.</b> MemWrite=1, so <code>x5</code> is written to memory. If the address is <code>0x1000_0000</code>, the write goes to the GPIO register instead. That's memory-mapped I/O."},
+        {b:["npc","pc"],w:["w_pc_npc","w_npc_pc"],t:"<b>Write-back skipped.</b> RegWrite=0, so a store writes no register. PC ← PC + 4."}]},
       beq:{asm:"beq x1, x2, +8",hex:"0x00208463",fmt:"B-type · branch",cnt:"branches++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x00208463</code>."},
-        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> B-type: the immediate generator reassembles the scrambled offset bits into +8. The register file reads <code>x1</code> and <code>x2</code>."},
+        {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm","c_bus","c_bru"],t:"<b>Decode.</b> B-type: the immediate generator reassembles the scrambled offset bits into +8. The register file reads <code>x1</code> and <code>x2</code>. Control: br_type=EQ goes to the branch unit; RegWrite=0."},
         {b:["bru"],w:["w_rf_bru"],t:"<b>Execute.</b> The branch unit compares <code>x1 == x2</code>."},
         null,
-        {b:["npc","pc","cnt","imm"],w:["w_bru_npc","w_imm_npc","w_npc_pc"],t:"<b>Next PC.</b> The target is PC + the sign-extended branch immediate (+8 for this instruction). If the branch unit says taken, the next-PC mux picks the target and the taken-branch counter increments. Otherwise it picks PC + 4."}]},
+        {b:["npc","pc","cnt","imm"],w:["c_bus","w_bru_npc","w_imm_npc","w_pc_npc","w_npc_pc"],t:"<b>Next PC.</b> The target is PC + the sign-extended branch immediate (+8 for this instruction). If the branch unit says taken, the next-PC mux picks the target and the taken-branch counter increments. Otherwise it picks PC + 4."}]},
       mac:{asm:"mac x6, x1, x2",hex:"custom opcode",fmt:"Custom extension",cnt:"mac_ops++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The instruction uses an opcode I added to the core. It's not in the base RV32I spec."},
-        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> The decoder routes it to the MAC unit. The register file reads <code>rs1</code>, <code>rs2</code>, and the <i>old</i> value of <code>rd</code>."},
+        {b:["dec","rf"],w:["w_imem_dec","w_imem_rf","c_bus","c_rf","c_mac","c_wb"],t:"<b>Decode.</b> The decoder routes it to the MAC unit. The register file reads <code>rs1</code>, <code>rs2</code>, and the <i>old</i> value of <code>rd</code>. Control: mac_en=1, RegWrite=1, WBSel=MAC."},
         {b:["mac"],w:["w_rf_mac"],t:"<b>Execute.</b> All three register values (rs1, rs2 and the old rd) go into the MAC unit, which computes <code>rd + rs1 × rs2</code>. In my testbench that's 4 + 2 × 3 = 10."},
         null,
-        {b:["wb","rf","npc","pc","cnt"],w:["w_mac_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the MAC result, so <code>x6 = 10</code>. The MAC event counter increments."}]}
+        {b:["wb","rf","npc","pc","cnt"],w:["c_bus","w_mac_wb","w_wb_rf","w_pc_npc","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the MAC result, so <code>x6 = 10</code>. The MAC event counter increments."}]}
     };
     const $=id=>document.getElementById(id), stages=[...document.querySelectorAll('#dp-stages li')];
     const allB=[...document.querySelectorAll('.dp-svg .blocks g')], allW=[...document.querySelectorAll('.dp-svg .wires path')];
@@ -808,41 +835,46 @@
       // Route: same ring stays local; different ring goes src -> router -> dst
       const segs=a.ring===b.ring?[{ring:a.ring,from:a.a,len:cw(a.a,b.a)}]
         :[{ring:a.ring,from:a.a,len:cw(a.a,ROUTER[a.ring])},{ring:b.ring,from:ROUTER[b.ring],len:cw(ROUTER[b.ring],b.a)}];
-      job={phase:'wait',from:sOf(a),segs,seg:0,p:0,moved:0,cross:a.ring!==b.ring,reemit:false};
+      const total=segs.reduce((t,g)=>t+g.len,0);
+      job={phase:'wait',from:sOf(a),segs,total,d:0,cross:a.ring!==b.ring};
       rxLbl.textContent='DEV '+dst;setRx('IDLE');
       log.innerHTML=`<b>DEV ${src}</b> has a packet for <b>DEV ${dst}</b>${job.cross?' on the other ring':' on the same ring'}. There's one token on the whole bus, so it waits for it to come around.`;
       hint.textContent='Packet in flight…';
       const [x,y]=pos(a.ring,a.a);pkt.setAttribute('transform',`translate(${x},${y-26})`);pkt.style.display='';
     }
+    const GAP=16; // token rides this many degrees behind the packet's END word
+    function routeXY(d){d=Math.max(0,d);for(const g of job.segs){if(d<=g.len)return pos(g.ring,(g.from+d)%360);d-=g.len;}const g=job.segs[job.segs.length-1];return pos(g.ring,(g.from+g.len)%360);}
     function receive(){
-      const seq=['GET_DEST','GET_SRC','GET_CMD','GET_DATA','IDLE'];let i=0;job.phase='rx';
+      const seq=['GET_DEST','GET_SRC','GET_CMD','GET_DATA','IDLE'];let i=0;
       log.innerHTML=`Packet arrives at <b>DEV ${dst}</b>. Its interface steps through the receiver FSM, one bus word per field, until the END control code.`;
-      const t=setInterval(()=>{setRx(seq[i]);i++;if(i===seq.length){clearInterval(t);done();}},420);
+      const t=setInterval(()=>{setRx(seq[i]);i++;if(i===seq.length){clearInterval(t);}},420);
     }
     function done(){
-      log.innerHTML=`Delivered to <b>DEV ${dst}</b>${job.cross?' through the router':' without leaving ring '+nodes[src].ring}. The token was already passed back onto the bus by the sender after its END word.`;
-      const a=src,b=dst;setTimeout(()=>{nodeEls[a].classList.remove('src');nodeEls[b].classList.remove('dst');pkt.style.display='none';setRx('');},1400);
+      log.innerHTML=`Delivered to <b>DEV ${dst}</b>${job.cross?' through the router':' without leaving ring '+nodes[src].ring}. The token, right behind the packet, passes DEV ${dst} and stays on the bus for the next sender.`;
+      s=sOf(nodes[dst]);tokenHeld=false;
+      const a=src,b=dst;setTimeout(()=>{nodeEls[a].classList.remove('src');nodeEls[b].classList.remove('dst');pkt.style.display='none';setRx('');},2200);
       job=null;src=dst=null;hint.innerHTML='Click a <b>source</b> device, then a <b>destination</b>.';
     }
     function frame(t){
       const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;const step=SPEED*dt;
-      // token
+      let tx,ty;
       if(!tokenHeld){const prev=s;
         if(job&&job.phase==='wait'&&passes(prev,step,job.from)){s=job.from;tokenHeld=true;job.phase='send';
-          log.innerHTML=`The token reaches <b>DEV ${src}</b>. It captures it (clears the token bit) and starts sending: START, then CONTINUE words, then END.`;}
-        else s=(s+step)%720;}
-      // packet
-      if(job&&job.phase==='send'){
-        const sg=job.segs[job.seg];job.p+=step;job.moved+=step;
-        if(!job.reemit&&job.moved>=55){job.reemit=true;tokenHeld=false;}  // END word has left the sender -> token goes back on the bus
-        if(job.p>=sg.len){
-          if(job.seg+1<job.segs.length){job.seg++;job.p=0;log.innerHTML=`Packet reaches the <b>router</b>. DEV ${dst} is on the other ring, so the router forwards it across.`;}
-          else{job.p=sg.len;receive();}
-        }
-        const g=job.segs[job.seg],[x,y]=pos(g.ring,(g.from+Math.min(job.p,g.len))%360);pkt.setAttribute('transform',`translate(${x},${y-24})`);
+          log.innerHTML=`The token reaches <b>DEV ${src}</b>. It captures it (clears the token bit), sends START, CONTINUE and END words, and puts the token on the bus right behind the END word.`;}
+        else s=(s+step)%720;
+        [tx,ty]=xyOf(s);}
+      if(job&&(job.phase==='send'||job.phase==='trail')){
+        if(job.phase==='send'){job.d=Math.min(job.total,job.d+step);
+          const segEnd=job.segs[0].len;
+          if(job.cross&&job.d>=segEnd&&!job.crossed){job.crossed=true;log.innerHTML=`Packet and token reach the <b>router</b>. DEV ${dst} is on the other ring, so the router forwards both across.`;}
+          if(job.d>=job.total){job.phase='trail';receive();}}
+        else{job.d+=step;if(job.d-GAP>=job.total){done();}}
+        if(job){const [px,py]=routeXY(Math.min(job.d,job.total));pkt.setAttribute('transform',`translate(${px},${py-24})`);
+          [tx,ty]=routeXY(Math.min(job.d-GAP,job.total));}
+        else [tx,ty]=xyOf(s);
       }
-      const [x,y]=xyOf(s);tok.setAttribute('cx',x);tok.setAttribute('cy',y);tl.setAttribute('x',x);tl.setAttribute('y',y-11);
-      tok.style.display=tl.style.display=tokenHeld?'none':'';
+      tok.setAttribute('cx',tx);tok.setAttribute('cy',ty);tl.setAttribute('x',tx);tl.setAttribute('y',ty-11);
+      tl.style.display=(job&&job.phase!=='wait')?'none':'';
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
