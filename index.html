@@ -162,6 +162,7 @@
   @keyframes flow{to{stroke-dashoffset:-14}}
   .dp-svg .blocks rect,.dp-svg .blocks path{fill:var(--paper);stroke:#9A968B;stroke-width:1.5;transition:fill .3s,stroke .3s}
   .dp-svg .blocks text{font-family:var(--mono);font-size:12px;font-weight:600;fill:var(--ink-2);text-anchor:middle}
+  .dp-svg text.note{font-family:var(--mono);font-size:9.5px;fill:var(--muted)}
   .dp-svg .blocks text.s{font-size:10px;font-weight:400;fill:var(--muted)}
   .dp-svg .blocks g.was rect,.dp-svg .blocks g.was path{fill:#FCF0E6;stroke:#E0A57E}
   .dp-svg .blocks g.on rect,.dp-svg .blocks g.on path{fill:#F8DCC6;stroke:var(--copper);stroke-width:2.5}
@@ -218,6 +219,10 @@
   .ring .node.dst rect{fill:#E9F7F0;stroke:#147A50;stroke-width:2.5}
   .ring text{font-family:var(--mono);font-size:11px;text-anchor:middle;pointer-events:none}
   #ring-log{min-height:3.6em}
+  .rx{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+  .rx .w-k{margin-right:4px}
+  .rx-st{font-family:var(--mono);font-size:10.5px;padding:4px 7px;border-radius:4px;border:1px solid var(--rule);background:var(--paper);color:var(--muted);transition:background .15s}
+  .rx-st.on{background:#147A50;border-color:#147A50;color:#fff}
   /* fp8 */
   .fp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .fp-n{font-family:var(--mono);font-weight:600;width:14px}
@@ -234,6 +239,8 @@
   .fp-dp div:last-child{border-bottom:0}.fp-dp .hl{background:var(--paper);font-weight:600}
   .fp-acc{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
   .fp-acc>div{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+  .fp-out{display:flex;gap:12px;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule);font-size:13px}
+  .fp-out b{font-family:var(--mono);margin-left:auto}
   .fp-acc b{font-family:var(--mono);font-size:20px;color:var(--copper)}
 
   .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
@@ -330,22 +337,22 @@
 <text x="217.0" y="176" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#FF9F6B">wait</text>
 <line class="cursor" x1="84" y1="8" x2="84" y2="252"/>
 </svg>
-      <div class="cap">fig. 1 — two APB writes from my AHB→APB bridge; the first stalls one cycle on PREADY</div>
+      <div class="cap">fig. 1 — illustration: two APB writes through an AHB→APB bridge, the first with one wait state</div>
     </div>
   </div>
 
   <section id="projects">
     <div class="sec-head reveal">
       <span class="num">01</span><h2>Projects</h2>
-      <p>Every project has something you can play with. The code, testbenches and waveforms are on GitHub.</p>
+      <p>Each project has an interactive demo. These are simplified models I wrote to explain the designs, not the RTL itself. Code and testbenches for the CPU, bridge and FP8 engine are on GitHub; the ring bus is private coursework.</p>
     </div>
 
     <!-- RISC-V -->
     <article class="proj reveal">
       <div>
         <div class="proj-top"><span class="badge ok">Verified</span><span class="badge">Verilog</span></div>
-        <h3>RV32I RISC-V Processor with Custom MAC</h3>
-        <p class="sum">Single-cycle RISC-V core built from scratch, extended with a custom multiply-accumulate instruction, hardware performance counters, and memory-mapped I/O.</p>
+        <h3>RV32I-based RISC-V Processor with Custom MAC</h3>
+        <p class="sum">Single-cycle core implementing the RV32I-style instructions my RTL supports, extended with a custom multiply-accumulate instruction, hardware performance counters, and memory-mapped I/O.</p>
         <ul>
           <li>Wrote the full datapath: PC, instruction decoder, immediate generator, register file, ALU, branch unit, and data memory with byte / halfword / word and signed / unsigned loads.</li>
           <li>Added a <b>custom MAC instruction</b>, <code>rd ← rd + rs1 × rs2</code>, as a separate execution unit.</li>
@@ -364,7 +371,7 @@
         </div>
       </div>
       <figure class="media w">
-        <div class="w-title">After the test program runs <span>from cpu_tb</span></div>
+        <div class="w-title">Counter values from simulation <span>focused counter testbench</span></div>
         <table class="perf">
           <tr><td>Clock cycles</td><td><i style="--v:100%"></i></td><td>24</td></tr>
           <tr><td>Instructions retired</td><td><i style="--v:100%"></i></td><td>24</td></tr>
@@ -374,12 +381,12 @@
           <tr><td>MAC ops</td><td><i style="--v:4.2%"></i></td><td>1</td></tr>
         </table>
         <div class="gpio">
-          <span class="w-k">GPIO out</span>
+          <span class="w-k">GPIO out · replay</span>
           <span class="leds" id="leds"><b></b><b></b><b></b><b></b></span>
           <span class="mono" id="gpio-v">0x1</span>
           <span class="w-k" style="margin-left:auto">CPI = 1.0 · single-cycle</span>
         </div>
-        <figcaption>Hardware counters I built into the CSR unit, plus the GPIO pattern 1 → 3 → 7 → 0 the program drives</figcaption>
+        <figcaption>Hardware counters I built into the CSR unit, plus a replay of the GPIO sequence the testbench recorded (1 → 3 → 7 → 0). The LEDs replay that trace; they aren't a live CPU simulation.</figcaption>
       </figure>
     </article>
 
@@ -389,7 +396,7 @@
         <div>
           <div class="label">Interactive · RV32I core</div>
           <h3 style="margin:6px 0 4px">Trace an instruction through my CPU</h3>
-          <p class="dp-sub">Pick an instruction and step through it. This is the same single-cycle datapath as in my RTL.</p>
+          <p class="dp-sub">Pick an instruction to see which hardware it uses. In a single-cycle core, all five phases happen in <b>one clock cycle</b>. The steps separate them so you can follow the signals. This is a simplified view; control muxes and enables are noted in the text.</p>
         </div>
         <div class="dp-instrs" role="group" aria-label="Choose an instruction">
           <button data-i="add" class="on">ADD</button><button data-i="lw">LW</button><button data-i="sw">SW</button><button data-i="beq">BEQ</button><button data-i="mac">MAC</button>
@@ -410,8 +417,10 @@
           <path id="w_imem_rf" d="M252 205 H298"/>
           <path id="w_imem_imm" d="M252 225 H268 V335 H298"/>
           <path id="w_rf_alu_a" d="M412 195 H478"/>
-          <path id="w_rf_alu_b" d="M412 232 H478"/>
-          <path id="w_imm_alu" d="M412 335 H452 V246 H478"/>
+          <path id="w_rf_alu_b" d="M412 232 H446"/>
+          <path id="w_mux_alu" d="M466 240 H478"/>
+          <path id="w_imm_npc" d="M298 352 H22 V84 H38"/>
+          <path id="w_imm_alu" d="M412 335 H438 V250 H446"/>
           <path id="w_rf_bru" d="M412 182 H440 V85 H478"/>
           <path id="w_rf_mac" d="M412 258 H430 V322 H478"/>
           <path id="w_rf_dmem" d="M412 266 H422 V385 H615 V240 H638"/>
@@ -426,7 +435,10 @@
           <g id="b_npc"><rect x="40" y="58" width="70" height="52" rx="6"/><text x="75" y="80">NEXT PC</text><text x="75" y="96" class="s">+4 / target</text></g>
           <g id="b_pc"><rect x="40" y="170" width="70" height="60" rx="6"/><text x="75" y="205">PC</text></g>
           <g id="b_imem"><rect x="150" y="160" width="100" height="80" rx="6"/><text x="200" y="196">INSTR</text><text x="200" y="212">MEM</text></g>
-          <g id="b_dec"><rect x="300" y="62" width="110" height="56" rx="6"/><text x="355" y="95">DECODER</text></g>
+          <g id="b_dec"><rect x="300" y="62" width="110" height="56" rx="6"/><text x="355" y="88">DECODER</text><text x="355" y="104" class="s">+ control</text></g>
+          <text x="355" y="134" class="note" text-anchor="middle">RegWrite · MemWrite · ALUSrc · WBSel</text>
+          <text x="447" y="300" class="note" text-anchor="end">rs1·rs2·rd</text>
+          <text x="28" y="372" class="note">branch offset → PC + imm</text>
           <g id="b_rf"><rect x="300" y="170" width="110" height="104" rx="6"/><text x="355" y="216">REGISTER</text><text x="355" y="232">FILE</text></g>
           <g id="b_imm"><rect x="300" y="310" width="110" height="50" rx="6"/><text x="355" y="340">IMM GEN</text></g>
           <g id="b_bru"><rect x="480" y="60" width="90" height="50" rx="6"/><text x="525" y="90">BRANCH</text></g>
@@ -434,12 +446,13 @@
           <g id="b_mac"><rect x="480" y="300" width="90" height="60" rx="6"/><text x="525" y="326">MAC</text><text x="525" y="342" class="s">custom</text></g>
           <g id="b_dmem"><rect x="640" y="170" width="110" height="90" rx="6"/><text x="695" y="208">DATA MEM</text><text x="695" y="226" class="s">+ GPIO</text></g>
           <g id="b_wb"><rect x="820" y="170" width="60" height="100" rx="6"/><text x="850" y="216">WB</text><text x="850" y="232" class="s">mux</text></g>
+          <g id="b_bmux"><path d="M446 222 L466 228 L466 254 L446 260 Z"/><text x="456" y="275" class="s">ALUSrc</text></g>
           <g id="b_cnt"><rect x="820" y="40" width="110" height="50" rx="6"/><text x="875" y="62">PERF CTRS</text><text x="875" y="78" class="s" id="cnt-txt">instret</text></g>
         </g>
       </svg></div>
 
       <div class="dp-foot">
-        <ol class="dp-stages" id="dp-stages">
+        <ol class="dp-stages" id="dp-stages" aria-label="Logical phases within one clock cycle">
           <li>Fetch</li><li>Decode</li><li>Execute</li><li>Memory</li><li>Write-back</li>
         </ol>
         <p class="dp-explain" id="dp-explain" aria-live="polite">Press Play, or step through it one stage at a time.</p>
@@ -494,7 +507,7 @@
           <g class="st" id="st-SETUP"><rect x="214" y="20" width="92" height="40" rx="20"/><text x="260" y="45">SETUP</text></g>
           <g class="st" id="st-ENABLE"><rect x="394" y="20" width="92" height="40" rx="20"/><text x="440" y="45">ENABLE</text></g>
         </svg>
-        <svg class="wave" id="ahb-wave" viewBox="0 0 520 206"></svg>
+        <svg class="wave" id="ahb-wave" viewBox="0 0 520 230"></svg>
         <figcaption id="ahb-log">Pick a transfer and press Run. The FSM and waveform step one clock at a time.</figcaption>
       </figure>
     </article>
@@ -507,7 +520,8 @@
         <h3>SoC Hierarchical Ring Bus</h3>
         <p class="sum">Token-based ring interconnect that moves packets between devices on a chip. Local rings are linked by routers into a hierarchy, and a single token shared across the whole bus arbitrates who can send. Built for a graduate course at SJSU.</p>
         <ul>
-          <li><b>My part: the ring bus interface</b> — the logic each device uses to grab the token, inject packets, and pull off packets addressed to it.</li>
+          <li><b>My part: the ring bus interface</b> (<code>ringbus_interface.sv</code>), the logic each device uses to capture the token, send packets framed with START / CONTINUE / END control codes, and receive packets addressed to it.</li>
+          <li>Designed the receiver FSM: <code>IDLE → GET_DEST → GET_SRC → GET_CMD → GET_DATA</code>.</li>
           <li>Integrated with teammates' timer/counter devices and multi-level routers.</li>
           <li>Verified against the instructor's (encrypted) grading testbench, so the interface had to match the spec exactly.</li>
         </ul>
@@ -519,8 +533,9 @@
           <span class="w-k" id="ring-hint">Click a <b>source</b> device, then a <b>destination</b>.</span>
           <button class="run" id="ring-rand" style="margin-left:auto">Random packet</button>
         </div>
-        <svg class="ring" id="ring-svg" viewBox="0 0 520 290" aria-label="Two rings joined by a router; tokens circulate and packets ride them"></svg>
-        <figcaption id="ring-log">One token circulates through the whole bus in a figure-eight: around ring 0, through the router, around ring 1, and back. A device can only send while it holds the token.</figcaption>
+        <svg class="ring" id="ring-svg" viewBox="0 0 520 290" aria-label="Two rings joined by a router; one token circulates the whole bus"></svg>
+        <div class="rx"><span class="w-k">Receiver FSM · <span id="rx-dev">—</span></span><span class="rx-st" data-s="IDLE">IDLE</span><span class="rx-st" data-s="GET_DEST">GET_DEST</span><span class="rx-st" data-s="GET_SRC">GET_SRC</span><span class="rx-st" data-s="GET_CMD">GET_CMD</span><span class="rx-st" data-s="GET_DATA">GET_DATA</span></div>
+        <figcaption id="ring-log">One token circulates through the whole bus. A device sends only after capturing it, then puts it back on the bus after its END word. Packets for the same ring stay local; packets for the other ring cross the router. Illustrative topology: device count and router details are simplified.</figcaption>
       </figure>
     </article>
 
@@ -528,11 +543,11 @@
     <article class="proj flip reveal">
       <div>
         <div class="proj-top"><span class="badge wip">In progress</span><span class="badge">SystemVerilog</span></div>
-        <h3>FP8 Configurable MAC Engine</h3>
+        <h3>FP8 MAC Engine</h3>
         <p class="sum">Multiply-accumulate datapath for 8-bit floating point, the low-precision format used in ML accelerators.</p>
         <ul>
-          <li>Built significand multiplication and exponent add / bias-correction logic for FP8 operands.</li>
-          <li>Next up: normalization and rounding, the accumulator, and a reference-model testbench.</li>
+          <li>Built the FP8 multiplier (significand multiply and exponent / bias handling), an FP32 accumulator, and an FP32 → FP8 output converter for normalization, rounding and saturation.</li>
+          <li>Integrated them into a top-level MAC. Now working on end-to-end verification against a reference model.</li>
         </ul>
         <div class="tags"><span class="tag">Floating point</span><span class="tag">Datapath</span><span class="tag">ML hardware</span></div>
         <div class="links"><a class="btn ghost sm" href="https://github.com/Aaidaahmed/fp8-mac-engine" target="_blank" rel="noopener">Follow progress ↗</a></div>
@@ -549,10 +564,11 @@
           <div class="hl"><span class="w-k">A × B</span><span id="d-p"></span></div>
         </div>
         <div class="fp-acc">
-          <div><span class="w-k">Accumulator</span><b id="acc">0</b><span class="w-k" id="acc-n">0 MACs</span></div>
+          <div><span class="w-k">FP32 acc</span><b id="acc">0</b><span class="w-k" id="acc-n">0 MACs</span></div>
           <button class="run" id="mac-go">MAC ▸ acc += A×B</button><button id="mac-rst">Reset</button>
         </div>
-        <figcaption>The same math my RTL does: XOR the signs, add exponents and subtract the bias, multiply the 1.m significands. (Final rounding back to FP8 is the part I'm building now.)</figcaption>
+        <div class="fp-out"><span class="w-k">acc → FP8 out</span><span id="o-bits" class="mono"></span><b id="o-val"></b></div>
+        <figcaption>A JavaScript reference model, not the RTL. It does the same steps as my datapath: XOR the signs, add exponents and subtract the bias, multiply the significands, accumulate in FP32, then convert back to FP8 (round-to-nearest-even, saturating at ±448).</figcaption>
       </figure>
     </article>
   </section>
@@ -580,11 +596,10 @@
         <div class="edu">
           <div class="edu-item">
             <!-- Add your expected graduation date, e.g. "Aug 2026 – May 2028 (expected)" -->
-            <div class="when">Aug 2026 – May 2028 (expected)</div>
+            <div class="when">Fall 2026 – present</div>
             <h4>San José State University</h4>
             <p>M.S. Electrical Engineering · Digital design &amp; VLSI</p>
-            <!-- Optional: add a coursework line, e.g. <p> Advanced Digital Design, SoC Design, ...</p> -->
-            <p>Relevant Coursework: System-on-Chip Design, Digital System Design</p>
+            <!-- Optional: add a coursework line, e.g. <p>Coursework: Advanced Digital Design, SoC Design, ...</p> -->
           </div>
           <div class="edu-item">
             <div class="when">Sep 2021 – Jul 2025</div>
@@ -625,31 +640,31 @@
       add:{asm:"add x3, x1, x2",hex:"0x002081B3",fmt:"R-type",cnt:"instret++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The PC sends its address to instruction memory, which returns <code>0x002081B3</code>."},
         {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> Opcode <code>0110011</code> means R-type. The register file reads <code>x1</code> and <code>x2</code>."},
-        {b:["alu"],w:["w_rf_alu_a","w_rf_alu_b"],t:"<b>Execute.</b> funct3/funct7 select ADD, so the ALU computes <code>x1 + x2</code>."},
+        {b:["alu","bmux"],w:["w_rf_alu_a","w_rf_alu_b","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the register (not the immediate) for operand B, and funct3/funct7 select ADD, so the ALU computes <code>x1 + x2</code>."},
         null,
-        {b:["wb","rf","npc","pc","cnt"],w:["w_alu_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the ALU result and writes <code>x3</code>. PC ← PC + 4."}]},
+        {b:["wb","rf","npc","pc","cnt"],w:["w_alu_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> RegWrite=1, and WBSel picks the ALU result, so <code>x3</code> is written at the clock edge. PC ← PC + 4."}]},
       lw:{asm:"lw x10, 0(x1)",hex:"0x0000A503",fmt:"I-type · load",cnt:"loads++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0000A503</code>."},
         {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> It's a load (<code>funct3 = 010</code>, word). The register file reads base <code>x1</code> and the immediate generator sign-extends offset 0."},
-        {b:["alu"],w:["w_rf_alu_a","w_imm_alu"],t:"<b>Execute.</b> The ALU computes the effective address <code>x1 + 0</code>."},
+        {b:["alu","bmux"],w:["w_rf_alu_a","w_imm_alu","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the immediate, so the ALU computes the effective address <code>x1 + 0</code>."},
         {b:["dmem"],w:["w_alu_dmem"],t:"<b>Memory.</b> Data memory returns the 32-bit word at that address. Byte and halfword loads sign- or zero-extend here."},
         {b:["wb","rf","npc","pc","cnt"],w:["w_dmem_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks memory data and writes <code>x10</code>. The load counter increments."}]},
       sw:{asm:"sw x5, 4(x1)",hex:"0x0050A223",fmt:"S-type · store",cnt:"stores++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x0050A223</code>."},
         {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> S-type: the immediate is split across two fields, so the generator stitches <code>imm[11:5]</code> and <code>imm[4:0]</code> back together. The register file reads <code>x1</code> and <code>x5</code>."},
-        {b:["alu"],w:["w_rf_alu_a","w_imm_alu"],t:"<b>Execute.</b> The ALU computes the address <code>x1 + 4</code>."},
-        {b:["dmem","cnt"],w:["w_alu_dmem","w_rf_dmem"],t:"<b>Memory.</b> <code>x5</code> is written to memory. If the address is <code>0x1000_0000</code>, the write goes to the GPIO register instead. That's memory-mapped I/O."},
-        {b:["npc","pc"],w:["w_npc_pc"],t:"<b>Write-back skipped.</b> A store writes no register. PC ← PC + 4."}]},
+        {b:["alu","bmux"],w:["w_rf_alu_a","w_imm_alu","w_mux_alu"],t:"<b>Execute.</b> ALUSrc picks the immediate, so the ALU computes the address <code>x1 + 4</code>."},
+        {b:["dmem","cnt"],w:["w_alu_dmem","w_rf_dmem"],t:"<b>Memory.</b> MemWrite=1, so <code>x5</code> is written to memory. If the address is <code>0x1000_0000</code>, the write goes to the GPIO register instead. That's memory-mapped I/O."},
+        {b:["npc","pc"],w:["w_npc_pc"],t:"<b>Write-back skipped.</b> RegWrite=0, so a store writes no register. PC ← PC + 4."}]},
       beq:{asm:"beq x1, x2, +8",hex:"0x00208463",fmt:"B-type · branch",cnt:"branches++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> Instruction memory returns <code>0x00208463</code>."},
         {b:["dec","rf","imm"],w:["w_imem_dec","w_imem_rf","w_imem_imm"],t:"<b>Decode.</b> B-type: the immediate generator reassembles the scrambled offset bits into +8. The register file reads <code>x1</code> and <code>x2</code>."},
         {b:["bru"],w:["w_rf_bru"],t:"<b>Execute.</b> The branch unit compares <code>x1 == x2</code>."},
         null,
-        {b:["npc","pc","cnt"],w:["w_bru_npc","w_npc_pc"],t:"<b>Next PC.</b> If equal, PC ← PC + 8 and the taken-branch counter increments. Otherwise PC ← PC + 4."}]},
+        {b:["npc","pc","cnt","imm"],w:["w_bru_npc","w_imm_npc","w_npc_pc"],t:"<b>Next PC.</b> The target is PC + the sign-extended branch immediate (+8 for this instruction). If the branch unit says taken, the next-PC mux picks the target and the taken-branch counter increments. Otherwise it picks PC + 4."}]},
       mac:{asm:"mac x6, x1, x2",hex:"custom opcode",fmt:"Custom extension",cnt:"mac_ops++",steps:[
         {b:["pc","imem"],w:["w_pc_imem"],t:"<b>Fetch.</b> The instruction uses an opcode I added to the core. It's not in the base RV32I spec."},
         {b:["dec","rf"],w:["w_imem_dec","w_imem_rf"],t:"<b>Decode.</b> The decoder routes it to the MAC unit. The register file reads <code>rs1</code>, <code>rs2</code>, and the <i>old</i> value of <code>rd</code>."},
-        {b:["mac"],w:["w_rf_mac"],t:"<b>Execute.</b> The MAC unit computes <code>rd + rs1 × rs2</code>. In my testbench that's 4 + 2 × 3 = 10."},
+        {b:["mac"],w:["w_rf_mac"],t:"<b>Execute.</b> All three register values (rs1, rs2 and the old rd) go into the MAC unit, which computes <code>rd + rs1 × rs2</code>. In my testbench that's 4 + 2 × 3 = 10."},
         null,
         {b:["wb","rf","npc","pc","cnt"],w:["w_mac_wb","w_wb_rf","w_npc_pc"],t:"<b>Write-back.</b> The WB mux picks the MAC result, so <code>x6 = 10</code>. The MAC event counter increments."}]}
     };
@@ -696,12 +711,15 @@
     function model(){
       const cyc=[];const last=2+ws;
       for(let c=0;c<N;c++){
-        let s={st:'IDLE',hsel:0,hro:1,psel:0,pen:0,prdy:0,perr:0,data:null};
+        let s={st:'IDLE',hsel:0,hro:1,hresp:0,psel:0,pen:0,prdy:0,perr:0,data:null};
         if(c===0){s.hsel=1;}
         else if(c===1){s.st='SETUP';s.hro=0;s.psel=1;}
         else if(c<=last){s.st='ENABLE';s.hro=0;s.psel=1;s.pen=1;s.prdy=c===last?1:0;s.perr=(err&&c===last)?1:0;}
         if(dir==='w'&&c>=1&&c<=last)s.data='ABCD1234';
         if(dir==='r'&&c===last&&!err)s.data='CAFEBABE';
+        // AHB-Lite ERROR is a two-cycle response: HRESP=1 with HREADYOUT=0, then HRESP=1 with HREADYOUT=1
+        if(err&&c===last+1){s.hro=0;s.hresp=1;}
+        if(err&&c===last+2){s.hro=1;s.hresp=1;}
         cyc.push(s);
       }
       return cyc;
@@ -712,12 +730,14 @@
       if(c===1)return `<b>Cycle 1 · SETUP.</b> PSEL=1, PENABLE=0. The bridge drives HREADYOUT low to stall the AHB master.`;
       if(c<last)return `<b>Cycle ${c} · ENABLE.</b> PENABLE=1, but PREADY=0: the peripheral isn't ready, so address, data and control are held stable.`;
       if(c===last)return `<b>Cycle ${c} · ENABLE.</b> PREADY=1, so the transfer completes${err?' with <b>PSLVERR=1</b>':''}.`;
-      if(c===last+1)return `<b>Cycle ${c} · IDLE.</b> HREADYOUT=1 releases the master${err?'. The error goes back on <b>HRESP</b>':(dir==='r'?' with HRDATA = 0xCAFEBABE':'')}. APB transfer took ${2+ws} cycles (2 + ${ws} wait).`;
+      if(err&&c===last+1)return `<b>Cycle ${c} · ERROR response, 1st cycle.</b> HRESP=1 while HREADYOUT stays 0. AHB-Lite needs this extra cycle so the master can cancel the transfer it has already queued.`;
+      if(err&&c===last+2)return `<b>Cycle ${c} · ERROR response, 2nd cycle.</b> HRESP=1 and HREADYOUT=1: the transfer ends with an error. The APB part took ${2+ws} cycles (2 + ${ws} wait).`;
+      if(c===last+1)return `<b>Cycle ${c} · IDLE.</b> HREADYOUT=1 releases the master${dir==='r'?' with HRDATA = 0xCAFEBABE':''}, with HRESP=OKAY. The APB transfer took ${2+ws} cycles (2 + ${ws} wait).`;
       return null;
     }
     function draw(upto){
       svg.innerHTML='';const cyc=model();
-      const rows=[['CLK','clk'],['HSEL','hsel'],['HREADYOUT','hro'],['PSEL','psel'],['PENABLE','pen'],['PREADY','prdy'],['PSLVERR','perr'],[dir==='w'?'PWDATA':'PRDATA','data']];
+      const rows=[['CLK','clk'],['HSEL','hsel'],['HREADYOUT','hro'],['HRESP','hresp'],['PSEL','psel'],['PENABLE','pen'],['PREADY','prdy'],['PSLVERR','perr'],[dir==='w'?'PWDATA':'PRDATA','data']];
       for(let c=0;c<=N;c++)el('line',{x1:X0+c*W,y1:4,x2:X0+c*W,y2:TOP+RH*rows.length,stroke:'#1C222B'},svg);
       const clip=el('clipPath',{id:'ahbclip'},el('defs',{},svg));el('rect',{x:0,y:0,width:X0+(upto+1)*W,height:300},clip);
       const g=el('g',{'clip-path':'url(#ahbclip)'},svg);
@@ -736,7 +756,7 @@
           let cur=cyc[0][key];d=`M${X0} ${cur?yh:yl}`;
           for(let c=1;c<N;c++){const x=X0+c*W,v=cyc[c][key];if(v!==cur){d+=` L${x} ${cur?yh:yl} L${x} ${v?yh:yl}`;cur=v;}}
           d+=` L${X0+N*W} ${cur?yh:yl}`;
-          el('path',{d,fill:'none',stroke:key==='perr'?'#FF7B7B':'#46E3A0','stroke-width':1.5},g);
+          el('path',{d,fill:'none',stroke:(key==='perr'||key==='hresp')?'#FF7B7B':'#46E3A0','stroke-width':1.5},g);
         }
       });
       if(upto>=0&&upto<N)el('rect',{x:X0+upto*W,y:4,width:W,height:TOP+RH*rows.length-4,fill:'#E07A3F',opacity:.12},svg);
@@ -744,7 +764,7 @@
       if(upto>=0&&upto<N)document.getElementById('st-'+cyc[upto].st).classList.add('on');
       return cyc;
     }
-    function run(){clearInterval(timer);let c=0;const stop=3+ws;const cyc=draw(0);log.innerHTML=msg(0,cyc);
+    function run(){clearInterval(timer);let c=0;const stop=3+ws+(err?1:0);const cyc=draw(0);log.innerHTML=msg(0,cyc);
       timer=setInterval(()=>{c++;if(c>stop){clearInterval(timer);draw(N);document.querySelectorAll('#ahbw .st').forEach(s=>s.classList.remove('on'));document.getElementById('st-IDLE').classList.add('on');return;}
         const cy=draw(c);const m=msg(c,cy);if(m)log.innerHTML=m;},950);}
     document.querySelectorAll('#ahb-dir button').forEach(b=>b.onclick=()=>{dir=b.dataset.v;document.querySelectorAll('#ahb-dir button').forEach(x=>x.classList.toggle('on',x===b));run();});
@@ -758,12 +778,15 @@
   // ---- Ring bus simulator (ONE token for the whole hierarchical bus) ----
   (function(){
     const svg=document.getElementById('ring-svg'),log=document.getElementById('ring-log'),hint=document.getElementById('ring-hint');
+    const rxEls=[...document.querySelectorAll('#ringw .rx-st')],rxLbl=document.getElementById('rx-dev');
     const R=[{cx:140,cy:140,r:88},{cx:380,cy:140,r:88}];
     const nodes=[{id:0,ring:0,a:270},{id:1,ring:0,a:180},{id:2,ring:0,a:90},{id:3,ring:1,a:270},{id:4,ring:1,a:0},{id:5,ring:1,a:90}];
+    const ROUTER=[0,180];
     const pos=(ring,a)=>{const c=R[ring],t=a*Math.PI/180;return [c.cx+c.r*Math.cos(t),c.cy+c.r*Math.sin(t)];};
-    // Path position s in [0,720): ring 0 starting at the router (0..360), then ring 1 starting at the router (360..720)
+    // Free token path: s in [0,720) = ring 0 from the router, then ring 1 from the router (figure-eight)
     const sOf=n=>n.ring===0?n.a:360+((n.a-180+360)%360);
     const xyOf=s=>s<360?pos(0,s):pos(1,180+(s-360));
+    const cw=(a,b)=>((b-a)%360+360)%360;
     R.forEach((c,i)=>{el('circle',{cx:c.cx,cy:c.cy,r:c.r,fill:'none',stroke:'#15171A','stroke-width':1.5},svg);
       el('text',{x:c.cx,y:c.cy+4,fill:'#B5B1A6','font-size':12},svg).textContent='ring '+i;});
     el('rect',{x:224,y:122,width:72,height:36,rx:5,fill:'#15171A'},svg);el('text',{x:260,y:144,fill:'#F6F5F1'},svg).textContent='ROUTER';
@@ -771,39 +794,55 @@
       el('rect',{x:x-34,y:y-16,width:68,height:32,rx:5},g);el('text',{x,y:y+4,fill:'#15171A'},g).textContent='DEV '+n.id;
       g.onclick=()=>pick(n.id);g.onkeydown=e=>{if(e.key==='Enter')pick(n.id);};return g;});
     const tok=el('circle',{r:7,fill:'#E07A3F',stroke:'#fff','stroke-width':1.5},svg);
-    const tl=el('text',{fill:'#B4531F','font-size':9},svg);tl.textContent='token';
+    const tl=el('text',{fill:'#B4531F','font-size':9,'text-anchor':'middle'},svg);tl.textContent='token';
     const pkt=el('g',{style:'display:none'},svg);el('rect',{x:-14,y:-9,width:28,height:18,rx:3,fill:'#147A50'},pkt);el('text',{x:0,y:4,fill:'#fff','font-size':9},pkt).textContent='PKT';
-    let s=500,src=null,dst=null,job=null,last=null;const SPEED=130;
+    let s=500,tokenHeld=false,src=null,dst=null,job=null,last=null;const SPEED=130;
     const passes=(prev,step,target)=>{const d=((target-prev)%720+720)%720;return d<=step;};
+    function setRx(st){rxEls.forEach(e=>e.classList.toggle('on',e.dataset.s===st));}
     function pick(id){
       if(job)return;
       if(src===null){src=id;nodeEls[id].classList.add('src');hint.innerHTML='Now click a <b>destination</b>.';return;}
       if(id===src)return;
       dst=id;nodeEls[id].classList.add('dst');
       const a=nodes[src],b=nodes[dst];
-      job={phase:'wait',from:sOf(a),to:sOf(b),cross:a.ring!==b.ring};
-      log.innerHTML=`<b>DEV ${src}</b> has a packet for <b>DEV ${dst}</b>. There's only one token on the whole bus, so it waits for that token to come around…`;
+      // Route: same ring stays local; different ring goes src -> router -> dst
+      const segs=a.ring===b.ring?[{ring:a.ring,from:a.a,len:cw(a.a,b.a)}]
+        :[{ring:a.ring,from:a.a,len:cw(a.a,ROUTER[a.ring])},{ring:b.ring,from:ROUTER[b.ring],len:cw(ROUTER[b.ring],b.a)}];
+      job={phase:'wait',from:sOf(a),segs,seg:0,p:0,moved:0,cross:a.ring!==b.ring,reemit:false};
+      rxLbl.textContent='DEV '+dst;setRx('IDLE');
+      log.innerHTML=`<b>DEV ${src}</b> has a packet for <b>DEV ${dst}</b>${job.cross?' on the other ring':' on the same ring'}. There's one token on the whole bus, so it waits for it to come around.`;
       hint.textContent='Packet in flight…';
       const [x,y]=pos(a.ring,a.a);pkt.setAttribute('transform',`translate(${x},${y-26})`);pkt.style.display='';
     }
-    function finish(){
-      log.innerHTML=`Delivered to <b>DEV ${dst}</b>${job.cross?' after crossing the router':''}. DEV ${dst} releases the token, and it keeps circulating for the next sender.`;
-      const a=src,b=dst;setTimeout(()=>{nodeEls[a].classList.remove('src');nodeEls[b].classList.remove('dst');pkt.style.display='none';},1200);
+    function receive(){
+      const seq=['GET_DEST','GET_SRC','GET_CMD','GET_DATA','IDLE'];let i=0;job.phase='rx';
+      log.innerHTML=`Packet arrives at <b>DEV ${dst}</b>. Its interface steps through the receiver FSM, one bus word per field, until the END control code.`;
+      const t=setInterval(()=>{setRx(seq[i]);i++;if(i===seq.length){clearInterval(t);done();}},420);
+    }
+    function done(){
+      log.innerHTML=`Delivered to <b>DEV ${dst}</b>${job.cross?' through the router':' without leaving ring '+nodes[src].ring}. The token was already passed back onto the bus by the sender after its END word.`;
+      const a=src,b=dst;setTimeout(()=>{nodeEls[a].classList.remove('src');nodeEls[b].classList.remove('dst');pkt.style.display='none';setRx('');},1400);
       job=null;src=dst=null;hint.innerHTML='Click a <b>source</b> device, then a <b>destination</b>.';
     }
     function frame(t){
-      const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;const step=SPEED*dt,prev=s;
-      let next=(s+step)%720;
-      if(job){
-        if(job.phase==='wait'&&passes(prev,step,job.from)){next=job.from;job.phase='ride';log.innerHTML=`The token reaches <b>DEV ${src}</b>. It grabs the token and sends the packet with it.`;}
-        else if(job.phase==='ride'){
-          if((passes(prev,step,0)||passes(prev,step,360))&&job.cross)log.innerHTML=`Packet and token pass through the <b>router</b> onto the other ring, toward <b>DEV ${dst}</b>.`;
-          if(passes(prev,step,job.to)){next=job.to;s=next;finish();}
+      const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;const step=SPEED*dt;
+      // token
+      if(!tokenHeld){const prev=s;
+        if(job&&job.phase==='wait'&&passes(prev,step,job.from)){s=job.from;tokenHeld=true;job.phase='send';
+          log.innerHTML=`The token reaches <b>DEV ${src}</b>. It captures it (clears the token bit) and starts sending: START, then CONTINUE words, then END.`;}
+        else s=(s+step)%720;}
+      // packet
+      if(job&&job.phase==='send'){
+        const sg=job.segs[job.seg];job.p+=step;job.moved+=step;
+        if(!job.reemit&&job.moved>=55){job.reemit=true;tokenHeld=false;}  // END word has left the sender -> token goes back on the bus
+        if(job.p>=sg.len){
+          if(job.seg+1<job.segs.length){job.seg++;job.p=0;log.innerHTML=`Packet reaches the <b>router</b>. DEV ${dst} is on the other ring, so the router forwards it across.`;}
+          else{job.p=sg.len;receive();}
         }
+        const g=job.segs[job.seg],[x,y]=pos(g.ring,(g.from+Math.min(job.p,g.len))%360);pkt.setAttribute('transform',`translate(${x},${y-24})`);
       }
-      s=next;const [x,y]=xyOf(s);tok.setAttribute('cx',x);tok.setAttribute('cy',y);tl.setAttribute('x',x);tl.setAttribute('y',y-11);tl.setAttribute('text-anchor','middle');
-      const riding=job&&job.phase==='ride';tl.style.display=riding?'none':'';
-      if(riding){pkt.setAttribute('transform',`translate(${x},${y-24})`);}
+      const [x,y]=xyOf(s);tok.setAttribute('cx',x);tok.setAttribute('cy',y);tl.setAttribute('x',x);tl.setAttribute('y',y-11);
+      tok.style.display=tl.style.display=tokenHeld?'none':'';
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -831,9 +870,17 @@
       document.getElementById('d-m').textContent=`${A.e?1:0}.${bin(A.m,3)} × ${B.e?1:0}.${bin(B.m,3)} = ${(ma*mb/64).toString()}`;
       document.getElementById('d-p').textContent=fmt(A.val*B.val);
     }
-    document.getElementById('mac-go').onclick=()=>{const p=dec(v.a).val*dec(v.b).val;if(isNaN(p))return;acc+=p;n++;document.getElementById('acc').textContent=fmt(acc);document.getElementById('acc-n').textContent=n+' MAC'+(n===1?'':'s');};
-    document.getElementById('mac-rst').onclick=()=>{acc=0;n=0;document.getElementById('acc').textContent='0';document.getElementById('acc-n').textContent='0 MACs';};
-    render();
+    // FP32 -> FP8 E4M3: round-to-nearest-even, saturate to +/-448, NaN -> 0x7F
+    const rne=y=>{const f=Math.floor(y),r=y-f;return (r>0.5||(r===0.5&&f%2===1))?f+1:f;};
+    function enc(x){if(isNaN(x))return 0x7F;const s=x<0||Object.is(x,-0)?0x80:0;let a=Math.abs(x);if(a===0)return s;
+      if(a>=448)return s|0x7E;let e=Math.floor(Math.log2(a));
+      if(e<-6){const m=rne(a/Math.pow(2,-9));return m>=8?(s|(1<<3)):(s|m);}
+      let m=rne((a/Math.pow(2,e)-1)*8);if(m===8){m=0;e++;}const E=e+7;if(E>15||(E===15&&m===7))return s|0x7E;return s|(E<<3)|m;}
+    function showOut(){const o=enc(acc),d=dec(o);document.getElementById('o-bits').textContent=`${o>>7} ${bin((o>>3)&15,4)} ${bin(o&7,3)}`;
+      document.getElementById('o-val').textContent=fmt(d.val)+(d.val!==acc?'  (rounded)':'');}
+    document.getElementById('mac-go').onclick=()=>{const p=dec(v.a).val*dec(v.b).val;if(isNaN(p))return;acc=Math.fround(acc+p);n++;document.getElementById('acc').textContent=fmt(acc);document.getElementById('acc-n').textContent=n+' MAC'+(n===1?'':'s');showOut();};
+    document.getElementById('mac-rst').onclick=()=>{acc=0;n=0;document.getElementById('acc').textContent='0';document.getElementById('acc-n').textContent='0 MACs';showOut();};
+    render();showOut();
   })();
 </script>
 </body>
